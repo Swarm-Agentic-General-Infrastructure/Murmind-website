@@ -16,7 +16,7 @@ const bibtex = `@software{murmind2026,
 }`;
 
 const hero = [
-	{ name: 'flocking', alt: '10,000 robots flocking', caption: '10,000 robots flocking at 11x real time on one GPU.' },
+	{ name: 'flocking', alt: '10,000 robots flocking', caption: '10,000 robots flocking at 17x real time on one GPU.' },
 	{ name: 'informed_flock', alt: 'Informed flock', caption: 'Robots that know the goal (orange) lead the swarm there.' },
 	{ name: 'warehouse', alt: 'Warehouse', caption: 'News of a blocked aisle passes from robot to robot.' },
 ];
@@ -109,24 +109,24 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 
 			<section class="stats" id="scale" aria-label="Scale">
 				<div class="wrap stats-in">
-					<div class="stat"><span class="num">10,000</span><span class="lbl">robots</span></div>
-					<div class="stat"><span class="num">11x</span><span class="lbl">real time</span></div>
+					<div class="stat"><span class="num">200,000</span><span class="lbl">robots</span></div>
+					<div class="stat"><span class="num">5.7x</span><span class="lbl">real time</span></div>
 					<div class="stat"><span class="num">1</span><span class="lbl">GPU</span></div>
 				</div>
-				<p class="wrap stats-note">Flocking with 7 nearest neighbors each, on one A100 40GB. Sensors are benchmarked at 100,000 robots on one GPU.</p>
+				<p class="wrap stats-note">Flocking with 7 nearest neighbors each, on one A100 40GB. 10,000 robots run at 17x real time.</p>
 			</section>
 
 			<section class="pillar">
 				<div class="wrap pillar-in">
 					<div class="text">
 						<p class="kicker">01 · Massive scale</p>
-						<h2>Tens of thousands of robots on one GPU</h2>
+						<h2>Hundreds of thousands of robots on one GPU</h2>
 						<p>
 							Every robot's state lives on the GPU, and each skill period of sensing, skills and physics is captured once
 							as a CUDA graph and replayed. It records and runs headless at full speed.
 						</p>
 						<ul class="facts">
-							<li><b>10,000</b> robots flocking at about <b>11x</b> real time</li>
+							<li><b>10,000</b> robots flocking at <b>17x</b> real time, <b>200,000</b> at <b>5.7x</b></li>
 							<li>A mixed warehouse fleet of <b>476</b> robots at about <b>13x</b> real time</li>
 							<li>A 32-beam lidar for <b>100,000</b> robots in <b>6.5 ms</b> per reading</li>
 						</ul>

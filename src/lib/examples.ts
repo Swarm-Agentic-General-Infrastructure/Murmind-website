@@ -28,7 +28,7 @@ export const examples: Example[] = [
 		title: 'Flocking',
 		slug: 'flocking',
 		clip: 'flocking',
-		text: '10,000 robots, each seeing its 7 nearest neighbors, line up with no coordinator.',
+		text: '10,000 robots, each seeing its 7 nearest neighbors, line up.',
 	},
 	{
 		title: 'Informed flock',
