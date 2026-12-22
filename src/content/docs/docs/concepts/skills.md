@@ -75,6 +75,20 @@ skillkit.composite("go_then_flock", [
 
 - A **preset** names a parameter set of an existing skill (for example evolved `forage` traits). Models may set only the parameters in `expose`.
 - A **composite** chains skill calls. Arguments may refer to the composite's parameters as `"$name"`. Each step ends when its skill is done; on its timeout it moves on (`"next"`) or wakes the controller (`"wake"`).
-- `skillkit.save_library(path)` and `skillkit.load_library(path)` store and load presets and composites as JSON lines. [Skill learning](../skill-learning/) uses the same format.
+- A step may itself be a composite, up to 8 levels. Its timeout covers its whole sequence. A composite may not reach itself. Steps refer to skills by name, so a new version of a sub-skill is used by every composite that calls it. `skillkit.dependents(name)` lists the composites that use a skill.
+- `skillkit.save_library(path)` and `skillkit.load_library(path)` store and load presets, composites and playbooks as JSON lines, sub-composites first. [Skill learning](../skill-learning/) uses the same format.
+
+## Playbooks
+
+A playbook is guidance for model controllers, in the form of [Agent Skills](https://agentskills.io): a name, a description of when to use it, and instructions in plain language on how to use the registered skills and messaging. It adds no motion primitive and is not a tool.
+
+```python
+skillkit.playbook("relay_the_goal",
+    "Use when you know where the goal is and neighbors do not.",
+    "Move toward the goal and tell the neighbors you pass where it is ...",
+    uses=["navigate", "send_message"])
+```
+
+Playbooks reach models through the observation. With `CognitionConfig(playbooks="full")` each offered playbook carries its instructions. With `"progressive"` only names and descriptions are offered, and a model reads a playbook's instructions with the `read_skill` tool when it needs them.
 
 See the [custom skill example](../../examples/custom-skill/).

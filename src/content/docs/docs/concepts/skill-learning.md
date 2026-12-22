@@ -28,10 +28,10 @@ lib.save("skills.jsonl")                                # versions, provenance, 
 | Step | What it does |
 |---|---|
 | Evidence | Reads decision logs (every skill execution with arguments, duration, end status, local metric change and the local observation it came from) and saved trait sets. Each source carries a scene descriptor. |
-| Summarize | `summarize(evidence) -> [SkillProposal]`. Built in: `PresetMiner` (clusters parameter sets that worked into presets), `SequenceMiner` (frequent successful call sequences into composite skills), `LLMSummarizer` (a prompt from the evidence, any model backend, a JSON answer, template replaceable). |
+| Summarize | `summarize(evidence) -> [SkillProposal]`. Built in: `PresetMiner` (clusters parameter sets that worked into presets), `SequenceMiner` (frequent successful call sequences into composite skills, with a composite call counted as one unit, so learned composites become steps of larger ones), `LLMSummarizer` (a prompt from the evidence, any model backend, a JSON answer, template replaceable; `mode="playbooks"` writes playbooks). |
 | Validate | Format and parameter ranges, composites reference registered skills only, locality (only declared local inputs, no fixed neighbor), no duplicate or near-duplicate. |
 | Evaluate | A/B on your episodes or a bench task, several seeds, your metric. The admission rule is replaceable (default `BetterThanBaseline`). |
-| Library | Versions, provenance (sources, summarizer, model), scene, evaluations, usage, and retirement of unused or failing skills. Saved in the `skillkit` library format, so `skillkit.load_library` registers admitted skills. |
+| Library | Versions, provenance (sources, summarizer, model), scene, evaluations, usage, and retirement of unused or failing skills. A skill that an admitted composite still uses is kept. Saved in the `skillkit` library format, so `skillkit.load_library` registers admitted skills. |
 | Retrieve | Per decision, each model agent is offered the base tools plus the top-k library skills for its scene. Schema, tools and validation follow that list. Off by default. |
 
 ## Proposal kinds
@@ -39,7 +39,8 @@ lib.save("skills.jsonl")                                # versions, provenance, 
 | Kind | What it is | Status |
 |---|---|---|
 | `preset` | a registered skill with a named set of parameter values | implemented |
-| `composite` | a sequence of registered skills | implemented |
+| `composite` | a sequence of registered skills, composites included | implemented |
+| `playbook` | guidance in plain language on when and how to use the skills and messaging | implemented |
 | `learned` | a trained policy loaded as a skill executor | declared, not implemented yet |
 | `code` | a model-written Warp function | declared, not implemented yet |
 
@@ -55,6 +56,10 @@ or from a registered bench task with `murmind.skilllearn.evaluation.from_task`.
 
 ## Library entries
 
-Statuses are `candidate` (validated, not yet evaluated), `admitted` (registered and offered to controllers), `rejected` and `retired`. A new proposal under a taken name becomes the next version of it.
+Statuses are `candidate` (validated, not yet evaluated), `admitted` (registered and offered to controllers), `rejected` and `retired`. A new proposal under a taken name becomes the next version of it. `export_skills` and `import_skills` write and read playbooks as Agent Skills folders with a `SKILL.md`.
+
+## Generations
+
+The loop runs again on the episodes of each generation, with the library of the one before. Each generation adds skills, replaces some with new versions, and retires the ones no longer used. Composites learned in one generation are the steps the next one chains into longer ones.
 
 See the [skill learning example](../../examples/skill-learning/).

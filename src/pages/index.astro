@@ -21,15 +21,6 @@ const hero = [
 	{ name: 'warehouse', alt: 'Warehouse', caption: 'News of a blocked aisle passes from robot to robot.' },
 ];
 
-const loop = ['Evidence', 'Summarize', 'Validate', 'A/B test', 'Library', 'Retrieve'];
-const loopText = [
-	'Decision logs and evolved traits, each with its scene.',
-	'Mine presets and sequences, or ask a model.',
-	'Ranges, registered skills, local inputs only.',
-	'Baseline vs. with the skill, over seeds.',
-	'Versions, provenance, usage, retirement.',
-	'Each agent is offered the skills for its scene.',
-];
 const devs = [
 	'Pluggable sensors, skills and models',
 	'Hot-switching models mid-run',
@@ -170,17 +161,37 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 							robots that need them. Every skill is named, explainable and reusable.
 						</p>
 					</div>
-					<ol class="loop">
-						{
-							loop.map((s, k) => (
-								<li>
-									<span class="step">{String(k + 1).padStart(2, '0')}</span>
-									<b>{s}</b>
-									<span>{loopText[k]}</span>
-								</li>
-							))
-						}
-					</ol>
+					<div class="grow">
+						<div class="panel">
+							<p class="ph"><span class="step">01</span> Robots act</p>
+							<div class="log">
+								<div class="row"><i>robot 12</i><span class="c">search</span><span class="seq"><span class="c">explore</span><span class="c">pick_up</span><span class="c">go_to_site</span></span></div>
+								<div class="row"><i>robot 40</i><span class="seq"><span class="c">explore</span><span class="c">pick_up</span><span class="c">go_to_site</span></span><span class="c">search</span></div>
+								<div class="row"><i>robot 73</i><span class="c">bring_home</span><span class="seq"><span class="c">explore</span><span class="c">pick_up</span><span class="c">go_to_site</span></span></div>
+								<div class="row"><i>robot 88</i><span class="seq"><span class="c">explore</span><span class="c">pick_up</span><span class="c">go_to_site</span></span><span class="c">bring_home</span></div>
+							</div>
+							<p class="pc">Every skill call is logged with its outcome. The same successful sequence keeps showing up.</p>
+						</div>
+						<div class="panel">
+							<p class="ph"><span class="step">02</span> A new skill</p>
+							<div class="skill">
+								<b>explore_then_<wbr />pick_up_then_<wbr />go_to_site</b>
+								<div class="inner"><span class="c">explore</span><span class="c">pick_up</span><span class="c">go_to_site</span></div>
+							</div>
+							<p class="verdict">A/B test against the baseline, over seeds → admitted</p>
+							<p class="pc">The sequence becomes one skill. A model can also write a playbook in plain language.</p>
+						</div>
+						<div class="panel">
+							<p class="ph"><span class="step">03</span> The next generation</p>
+							<div class="skill big">
+								<b>a larger skill</b>
+								<div class="inner"><span class="c nest">explore_then_<wbr />pick_up_then_<wbr />go_to_site</span><span class="c">bring_home</span></div>
+							</div>
+							<div class="retired"><span class="c">an unused skill</span> retired</div>
+							<p class="pc">Robots call the library. Learned skills become steps of longer ones, unused ones are forgotten.</p>
+						</div>
+					</div>
+					<p class="flow">Evidence → Summarize → Validate → A/B test → Library → Retrieve, every generation</p>
 					<p class="more"><a href={url('docs/concepts/skill-learning/')}>How skill learning works →</a></p>
 				</div>
 			</section>
@@ -642,47 +653,136 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 	.facts b {
 		color: var(--text);
 	}
-	.loop {
-		list-style: none;
-		padding: 0;
-		margin: 40px 0 0;
+	.grow {
+		margin-top: 40px;
 		display: grid;
-		grid-template-columns: repeat(6, 1fr);
-		gap: 12px;
-		counter-reset: s;
+		grid-template-columns: 1.45fr 1fr 1fr;
+		gap: 16px;
 	}
-	.loop li {
+	.panel {
 		background: var(--card);
 		border: 1px solid var(--line);
 		border-radius: 12px;
-		padding: 18px 16px;
+		padding: 20px;
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 14px;
 		position: relative;
+		min-width: 0;
 	}
-	.loop li:not(:last-child)::after {
+	.panel:not(:last-child)::after {
 		content: '→';
 		position: absolute;
-		right: -11px;
+		right: -13px;
 		top: 50%;
 		transform: translateY(-50%);
 		color: var(--accent);
-		font-size: 14px;
+		font-weight: 700;
 		z-index: 1;
 	}
-	.loop .step {
+	.ph {
+		margin: 0;
+		font-weight: 700;
+		font-size: 16px;
+	}
+	.step {
 		font-size: 12px;
 		color: var(--accent);
 		font-weight: 700;
+		margin-right: 6px;
 	}
-	.loop b {
-		font-size: 16px;
-	}
-	.loop span:last-child {
+	.pc {
+		margin: auto 0 0;
 		color: var(--muted);
 		font-size: 14px;
 		line-height: 1.45;
+	}
+	.c {
+		display: inline-block;
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 11.5px;
+		padding: 2px 6px;
+		border-radius: 6px;
+		border: 1px solid var(--line);
+		color: var(--muted);
+		white-space: nowrap;
+	}
+	.log {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.row {
+		display: flex;
+		flex-wrap: nowrap;
+		align-items: center;
+		gap: 4px;
+	}
+	.row i {
+		font-style: normal;
+		font-size: 12px;
+		color: var(--muted);
+		width: 58px;
+	}
+	.seq {
+		display: inline-flex;
+		gap: 4px;
+		padding: 3px;
+		border-radius: 8px;
+		background: color-mix(in srgb, var(--accent) 14%, transparent);
+		outline: 1px solid var(--accent);
+	}
+	.seq .c,
+	.skill .c {
+		color: var(--text);
+	}
+	.skill {
+		border: 1.5px solid var(--accent);
+		border-radius: 10px;
+		padding: 10px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.skill b {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 12.5px;
+		color: var(--accent);
+	}
+	.inner {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+	.c.nest {
+		border: 1.5px solid var(--accent);
+		white-space: normal;
+	}
+	.skill.big {
+		border-color: var(--warm);
+	}
+	.skill.big b {
+		color: var(--warm);
+		font-family: inherit;
+		font-size: 13px;
+	}
+	.verdict {
+		margin: 0;
+		font-size: 13px;
+		color: var(--text);
+	}
+	.retired {
+		font-size: 13px;
+		color: var(--muted);
+	}
+	.retired .c {
+		text-decoration: line-through;
+		opacity: 0.6;
+	}
+	.flow {
+		margin: 18px 0 0;
+		color: var(--muted);
+		font-size: 14px;
 	}
 	.more {
 		margin-top: 22px;
@@ -894,11 +994,16 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 
 	/* responsive */
 	@media (max-width: 960px) {
-		.loop {
-			grid-template-columns: repeat(3, 1fr);
+		.grow {
+			grid-template-columns: minmax(0, 1fr);
 		}
-		.loop li:nth-child(3)::after {
-			display: none;
+		.panel:not(:last-child)::after {
+			content: '↓';
+			right: auto;
+			left: 50%;
+			top: auto;
+			bottom: -15px;
+			transform: translateX(-50%);
 		}
 	}
 	@media (max-width: 860px) {
@@ -936,14 +1041,11 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		.hero {
 			padding-top: 56px;
 		}
-		.loop {
-			grid-template-columns: 1fr 1fr;
-		}
-		.loop li::after {
-			display: none;
-		}
 		.lbl {
 			font-size: 12px;
+		}
+		.row {
+			flex-wrap: wrap;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
