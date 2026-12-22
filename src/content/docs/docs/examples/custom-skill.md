@@ -33,3 +33,7 @@ python examples/custom_skill/custom_skill.py --n 2000 --seconds 60
 ```
 
 Half of the agents orbit the center, the other half flock. The output prints the tool description of `orbit` and then, every 10 s, the median distance of the orbiting agents from their circle. With 2000 agents it falls from 14.6 m at 10 s to 0.65 m at 60 s, while the flocking half keeps a local order of 0.99.
+
+![Agents orbiting the center](../../../../assets/figures/custom_skill.png)
+
+*The run with 2000 agents at 30 s. Teal agents run `orbit`, gray ones the built-in FLOCK, and trails show the last 10 s. Flocking agents near the ring fall in with the orbiting stream.*

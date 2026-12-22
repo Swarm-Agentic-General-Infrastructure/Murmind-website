@@ -5,13 +5,20 @@ import evolution from '../assets/figures/evolution.png';
 import transport from '../assets/figures/transport.png';
 import sensors from '../assets/figures/sensors.png';
 import viz from '../assets/figures/viz.png';
+import skillLearning from '../assets/figures/skill_learning.png';
+import customSkill from '../assets/figures/custom_skill.png';
+import models from '../assets/figures/models.png';
+import scenarios from '../assets/figures/scenarios.png';
+import finetune from '../assets/figures/finetune.png';
+import foraging from '../assets/figures/foraging.png';
 
 export interface Example {
 	title: string;
 	slug: string; // docs page under docs/examples/
 	text: string;
 	clip?: string; // a clip in public/media (shown as its poster)
-	image?: ImageMetadata;
+	image?: ImageMetadata; // a figure on a white plot background
+	cover?: ImageMetadata; // a 16:9 dark cover that fills the thumbnail
 	code?: string; // a short snippet for examples without a figure
 }
 
@@ -43,7 +50,7 @@ export const examples: Example[] = [
 	{
 		title: 'Skills learned from experience',
 		slug: 'skill-learning',
-		code: 'lib.add(p)\nlib.add_eval(r)\nlib.admit(name)',
+		cover: skillLearning,
 		text: 'Summarize skills from logs and traits, A/B-test them, offer them by scene.',
 	},
 	{
@@ -51,6 +58,12 @@ export const examples: Example[] = [
 		slug: 'transport',
 		image: transport,
 		text: '400 robots carry heavy discs that need several carriers each.',
+	},
+	{
+		title: 'Foraging',
+		slug: 'foraging',
+		cover: foraging,
+		text: 'Robots leave a central nest, find seeds and carry them home, recruiting others by radio.',
 	},
 	{
 		title: 'Sensors',
@@ -61,14 +74,20 @@ export const examples: Example[] = [
 	{
 		title: 'A skill of your own',
 		slug: 'custom-skill',
-		code: '@murmind.skill(name="orbit", ...)\ndef orbit(i, ctx, p):\n    return v_des, RUNNING',
+		cover: customSkill,
 		text: 'One Warp function becomes a GPU kernel, a validator and a tool for models.',
 	},
 	{
 		title: 'Models',
 		slug: 'models',
-		code: 'cog.assign(ids, model="Qwen/Qwen3-32B")',
+		cover: models,
 		text: 'Plug in backends, formatters and parsers, and switch models while the world runs.',
+	},
+	{
+		title: 'Fine-tuning',
+		slug: 'finetune',
+		cover: finetune,
+		text: 'Decision logs train a LoRA adapter for Qwen3-8B, served back to the robots.',
 	},
 	{
 		title: 'Learning in a shared world',
@@ -79,7 +98,7 @@ export const examples: Example[] = [
 	{
 		title: 'Scenarios',
 		slug: 'scenarios',
-		code: 'murmind run flocking.yaml --set vars.n=2000',
+		cover: scenarios,
 		text: 'A whole experiment in one YAML file, with sweeps over seeds and parameters.',
 	},
 	{

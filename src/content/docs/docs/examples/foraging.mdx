@@ -1,0 +1,52 @@
+---
+title: Foraging
+description: Robots leave a central nest, find seeds, carry them home and recruit others to rich sites by local radio.
+---
+
+import Clip from '../../../../components/Clip.astro';
+
+Robots start in a nest at the center of the arena, look for seeds, carry them home and drop them in the nest. The setting follows harvester ant colonies, with only what real robots have. There are no pheromones or other marks in the environment. A robot senses seeds within `sense_range`, finds the way home by path integration (`odometry_drift`, reset by a nest beacon) and sends messages only to robots within `comm_range`. Some seeds can be heavy and need several robots to carry them.
+
+<figure>
+	<Clip name="foraging" alt="Site fidelity and recruitment on three seed distributions" width={960} height={406} autoplay />
+	<figcaption>100 robots with the fidelity controller over 10 minutes, 400 seeds placed at random, by a power law, and in four piles. Blue robots are going to a site another robot reported, and blue rings are radio reports at the nest.</figcaption>
+</figure>
+
+The scene, the metrics and the mechanisms are in the simulator (`murmind.bench.foraging`, `murmind.regions`, `murmind.placement`, `murmind.foraging`, `murmind.sensors.home`), with seeds as [objects](../../concepts/objects/). The controllers are in `rules.py`:
+
+- `random`: random-walk foragers (Levy-walk search, pick up, carry home, drop).
+- `fidelity`: site fidelity and recruitment by local message. A robot goes back to where it found a seed if it saw more there, and at the nest it tells robots within radio range.
+- `model`: the same behaviour as a mock language model behind [cognition](../../concepts/cognition/). It is woken by skill events, by a seed coming into sight, by messages and by deliveries.
+
+## Run
+
+```bash
+python examples/foraging/foraging.py --controllers random fidelity --distribution random power_law clustered --seeds 3
+python examples/foraging/foraging.py --controllers random fidelity --clustering 0 0.5 1 --n 50 100 200
+python examples/foraging/foraging.py --controllers model --n 100 --seconds 300
+python examples/foraging/foraging.py --set comm_range=10 heavy_fraction=0.2 carriers=2 --record foraging.mrec
+```
+
+The same task from the benchmark runner:
+
+```bash
+PYTHONPATH=examples/foraging python -m murmind.bench run foraging --plugin rules \
+    --set controller=fidelity distribution=clustered --grid n=50,100,200 --seeds 3 --out foraging.jsonl
+```
+
+Parameters (see `murmind/bench/foraging.py`): `n`, `seeds`, `distribution` (random, clustered, power_law) or `clustering` (0 to 1), `clusters`, `heavy_fraction`, `carriers`, `comm_range`, `half_size`, `nest_radius`, `sense_range`, `odometry_drift`, `speed`, `seconds`.
+
+Metrics: `delivered`, `delivered_per_min`, `per_robot_per_min`, `time_to_50` (seconds until half of the seeds are home), `carrying` (share of robots holding a seed), `messages`.
+
+## What you get
+
+The runs in the clip and one more with random walkers, 100 robots and 400 seeds in a 50 m x 50 m arena for 10 minutes, random seed 1:
+
+| Controller | Seeds | Delivered | Time to half [s] | Robots carrying | Radio reports |
+|---|---|---|---|---|---|
+| fidelity | random | 300 | 343 | 27% | 8 |
+| fidelity | power law | 334 | 317 | 30% | 187 |
+| fidelity | clustered | 265 | 409 | 20% | 242 |
+| random | clustered | 154 | not reached | 11% | 0 |
+
+On clustered seeds, recruitment by radio brings home 1.7 times as many seeds as random walking.

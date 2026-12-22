@@ -233,6 +233,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 											<img src={url(`media/${e.clip}.jpg`)} alt="" loading="lazy" decoding="async" width="640" height="360" />
 										)}
 										{e.image && <Image class:list={["fig", { plot: e.slug !== "viz" }]} src={e.image} alt="" width={640} loading="lazy" />}
+										{e.cover && <Image src={e.cover} alt="" width={640} loading="lazy" />}
 										{e.code && <pre>{e.code}</pre>}
 									</div>
 									<div class="body">

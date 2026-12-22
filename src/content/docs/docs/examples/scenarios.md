@@ -34,6 +34,10 @@ murmind schema                                                          # the re
 
 `--set` and `--grid` take dotted keys into the file: `vars.n`, `environment.resources.length`, `agents.0.count` or `agents.flock.count`. Values are read as JSON when they parse. Sweeps go through `murmind.bench` (same result rows, resumable: finished runs are skipped on restart). `run --out dir` writes `metrics.jsonl`, `result.json`, `scenario.json` and, as configured, `run.mrec`, `decisions.jsonl`, `births.jsonl`, `state.npz`.
 
+![Flocking scenario](../../../../assets/figures/scenarios.png)
+
+*`murmind run flocking.yaml --set vars.n=2000` at 40 s, drawn from its `run.mrec` with `python -m murmind.viz render run.mrec --color cluster --trails 100`. Each color is a group moving together. Local order passes 0.9 within 5 s.*
+
 From Python:
 
 ```python

@@ -84,3 +84,9 @@ In Python, `dataset.sft(recs, keep=...)`, `dataset.preferences(recs, score=..., 
 ```bash
 python examples/models/switch_models.py --out runs/switch_models
 ```
+
+The run switches 50 agents to model B at 30 s, dropping the answers still in flight for them, and makes about 6,000 decisions in 60 s. The log gives about 1,150 SFT examples and a few dozen preference pairs.
+
+![Agents by controller](../../../../assets/figures/models.png)
+
+*The run at 60 s, trails over the last 30 s. Gray agents follow the flocking rule, teal ones model A, and orange ones switched from model A to model B at 30 s.*

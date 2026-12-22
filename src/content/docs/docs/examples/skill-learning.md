@@ -21,7 +21,7 @@ Traits evolved for 6 hours where food stays put and where it moves every 60 s ar
 | Preset | From | speed | align | cohere |
 |---|---|---|---|---|
 | `settle_and_aggregate` | fixed food | 0.15 | 0.23 | 0.77 |
-| `travel_in_formation` | food moving every 60 s | 0.44 | 0.70 | 0.03 |
+| `travel_with_the_food` | food moving every 60 s | 0.44 | 0.70 | 0.03 |
 
 Each is evaluated in both environments: in a swarm of 2,000 agents with random ancestral traits, half switch to the preset, offspring inherit their parent's traits, and the metric is the share of the population descended from the switched half after 15 minutes (3 seeds; the baseline, where nobody switches, is about 0.5; admitted if better by at least 0.2):
 
@@ -29,11 +29,15 @@ Each is evaluated in both environments: in a swarm of 2,000 agents with random a
 |---|---|---|
 | Baseline (nobody switches) | 0.45 | 0.43 |
 | `settle_and_aggregate` | **0.89** (admitted) | 0.00 |
-| `travel_in_formation` | 0.52 | **0.74** (admitted) |
+| `travel_with_the_food` | 0.52 | **0.74** (admitted) |
+
+![Share of the population after 15 minutes](../../../../assets/figures/skill_learning.png)
+
+*The table above as a chart.*
 
 Each preset takes over the ancestral swarm in its own environment and not in the other. The settling preset dies out completely where food moves.
 
-Model agents are then offered skills by scene. With the same library, the 100 mock-model agents in the fixed-food world are offered `settle_and_aggregate` and those in the moving-food world `travel_in_formation`, next to the base tools, and they call it.
+Model agents are then offered skills by scene. With the same library, the 100 mock-model agents in the fixed-food world are offered `settle_and_aggregate` and those in the moving-food world `travel_with_the_food`, next to the base tools, and they call it.
 
 ## Composite
 
