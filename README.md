@@ -2,6 +2,8 @@
 
 The landing page and documentation of [Murmind](https://github.com/Swarm-Agentic-General-Infrastructure/Murmind), built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build).
 
+**[Website](https://swarm-agentic-general-infrastructure.github.io/Murmind-website/)** · **[Documentation](https://swarm-agentic-general-infrastructure.github.io/Murmind-website/docs/)**
+
 ```bash
 npm install
 npm run dev        # http://localhost:4321/Murmind-website/
