@@ -22,3 +22,7 @@ Mean reward per agent and decision (neighbors / 7), over 16 candidates per itera
 | Reward | 0.45 | 0.59 | 0.69 | 0.73 | 0.71 | 0.71 |
 
 On 5 starts not seen in training, the default FLOCK parameters reach 0.44 and the learned policy 0.72. The policy has learned to move at full speed (0.98 m/s instead of 0.5) and to align less once it is in a group. Training takes 490 episodes of 30 simulated seconds, about 7 minutes on a shared GPU.
+
+![Learning curve](../../../../assets/figures/rl.png)
+
+*A run of this script on a laptop CPU (`--device cpu`, 14 minutes, the same settings as above). The dotted line is the default FLOCK parameters on the 5 new starts, where the learned policy reaches 0.73.*

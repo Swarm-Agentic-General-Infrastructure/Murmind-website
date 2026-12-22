@@ -8,6 +8,7 @@ import viz from '../assets/figures/viz.png';
 import skillLearning from '../assets/figures/skill_learning.png';
 import customSkill from '../assets/figures/custom_skill.png';
 import models from '../assets/figures/models.png';
+import rl from '../assets/figures/rl.png';
 import scenarios from '../assets/figures/scenarios.png';
 import finetune from '../assets/figures/finetune.png';
 import foraging from '../assets/figures/foraging.png';
@@ -92,7 +93,7 @@ export const examples: Example[] = [
 	{
 		title: 'Learning in a shared world',
 		slug: 'rl',
-		code: 'obs, reward, done, info = env.step(policy(obs))',
+		cover: rl,
 		text: 'A shared policy learns to aggregate, with fast resets from checkpoints.',
 	},
 	{
