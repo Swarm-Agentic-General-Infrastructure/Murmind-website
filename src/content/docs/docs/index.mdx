@@ -1,0 +1,35 @@
+---
+title: Introduction
+description: What Murmind is and how its parts fit together.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Murmind is a large-scale, agent-based simulator for embodied swarms in which every robot can be controlled by a foundation model. The model looks at what the robot senses around it and calls skills, such as following a neighbor, pushing an object or messaging a peer, and the skills carry out the motion on the GPU. Coordination grows out of these local interactions.
+
+The simulator runs from a handful of robots to tens of thousands on one GPU, headless at full speed. It records every run for replay, analysis and export.
+
+:::caution[Early development]
+Murmind is at version 0.0.1. Interfaces may still change.
+:::
+
+## How it fits together
+
+| Layer | What it does | Module |
+|---|---|---|
+| World | Agent state on the GPU, 2.5D disc physics, the multi-rate step loop | `murmind.world` |
+| Skills | GPU kernels that turn a skill and its parameters into a desired velocity | `murmind.skills`, `murmind.skillkit` |
+| Sensors | Per-agent readings computed on the GPU inside the step loop | `murmind.sensors` |
+| Cognition | Wakes agents on events, asks their controllers, hands skills to the GPU | `murmind.cognition` |
+| Models | Backends, observation formatters and decision parsers | `murmind.models`, `murmind.inference` |
+| Skill learning | New skills from experience, validated, tested and offered by scene | `murmind.skilllearn` |
+| Tools | Scenarios and CLI, checkpoints, RL, recording, visualization, export | `murmind.scenario`, `murmind.checkpoint`, `murmind.rl`, `murmind.viz`, `murmind.export` |
+
+Locality runs through every layer. Agents see only their own state, their neighbors by local handle, their inbox and their memory. Global measurements exist only on the observer side and never enter an agent's observation.
+
+<CardGrid>
+	<LinkCard title="Installation" href="getting-started/installation/" description="Install Murmind and its optional extras." />
+	<LinkCard title="Quickstart" href="getting-started/quickstart/" description="Run a swarm in a few lines of Python or one scenario file." />
+	<LinkCard title="Concepts" href="concepts/world/" description="The world, skills, sensors, models and the rest." />
+	<LinkCard title="Examples" href="examples/flocking/" description="Runnable examples with their results." />
+</CardGrid>

@@ -1,0 +1,62 @@
+---
+title: Informed flock
+description: Model-controlled robots that know the goal decide when to lead, when to follow and what to tell their neighbors.
+---
+
+import Clip from '../../../../components/Clip.astro';
+
+A flock in which some agents are controlled by a language model. Only part of the model agents know where the goal is. They decide when to lead, when to follow and what to tell their neighbors, and they lead the rest of the swarm to the goal. All other agents run the `flock` skill.
+
+Each model agent wakes on events (a message, a finished or failed skill, new neighbors, a heartbeat), gets a local observation and returns skill calls and messages as JSON. Agents never see global ids, only their neighbors.
+
+<figure>
+	<Clip name="informed_flock" alt="Informed flock" width={640} height={360} autoplay />
+	<figcaption>2,000 agents with the mock model, rendered in Isaac Sim. The clip opens close to one robot in real time, then the camera pulls back and playback speeds up to 40x, so the whole run of about 6 minutes fits in 16 seconds. An orange light marks a model agent that knows the goal (the green area). These agents walk at the front of their groups and tell their neighbors, and the swarm streams toward the goal.</figcaption>
+</figure>
+
+## Run
+
+With the built-in mock model (no GPU server needed):
+
+```bash
+python examples/informed_flock/informed_flock.py --n 2000 --models 200 --seconds 300
+```
+
+With a real model behind any OpenAI-compatible server, for example vLLM:
+
+```bash
+vllm serve Qwen/Qwen3-8B --gpu-memory-utilization 0.85
+python examples/informed_flock/informed_flock.py --backend remote --url http://127.0.0.1:8000/v1 \
+    --n 10000 --models 1000 --informed 0.3 --seconds 300 --log decisions.jsonl
+```
+
+On several GPUs, run one model server per GPU and keep the simulation on its own GPU. The gateway sends each request to the least busy server:
+
+```bash
+python -m murmind.serve --model Qwen/Qwen3-8B --gpus 1,2,3 --urls-file urls.txt -- --max-model-len 4096
+CUDA_VISIBLE_DEVICES=0 python examples/informed_flock/informed_flock.py --backend remote --url $(cat urls.txt) \
+    --n 10000 --models 1000 --informed 0.3 --seconds 300
+```
+
+To find out how many model agents your servers can carry before running the full simulation, use `python -m murmind.loadtest --url $(cat urls.txt) --model Qwen/Qwen3-8B --agents 1000 --interval 5`.
+
+Useful flags: `--heartbeat` and `--heartbeat-max` (adaptive wake-up interval), `--mode sync` (the simulation waits for every decision), `--model-name`, `--max-concurrency`, `--record run.mrec`.
+
+`--log decisions.jsonl` records every decision with what the agent saw, what the model answered and how the skill call ended. `python -m murmind.dataset sft decisions.jsonl --out sft.jsonl` turns it into fine-tuning data; see [decision logs and datasets](../../concepts/datasets/).
+
+## What you get
+
+10,000 agents, 1,000 of them controlled by Qwen3-8B, 300 of those told the goal. Model and simulation share one A100 40GB.
+
+| Metric | Value |
+|---|---|
+| Median distance of the swarm to the goal | 350 m at start, 240 m after 300 s |
+| Model agents that know the goal | 300 at start, 538 after 300 s |
+| Decisions | 20 per second, latency p50 43 s, p95 68 s |
+| Invalid answers | 17 of 5,891 |
+
+One GPU is the bottleneck here. With the simulation on one GPU and three model servers on three more, the same run makes 69 decisions per second (latency p50 11 s), and 826 model agents know the goal after 300 s. Throughput grows linearly with the number of servers, about 23 decisions per second per A100.
+
+![Qwen3-8B run](../../../../assets/figures/qwen3_8b.png)
+
+Robot model in the render: Unitree Go2 (BSD-3-Clause), from MuJoCo Menagerie.

@@ -1,0 +1,33 @@
+---
+title: Flocking
+description: 10,000 robots, each seeing only its 7 nearest neighbors, line up with no global coordinator.
+---
+
+import Clip from '../../../../components/Clip.astro';
+
+10,000 agents, each seeing only its 7 nearest neighbors and running the `flock` skill (align, cohere, separate). There is no global coordinator. Neighbors move together within seconds, and the whole swarm slowly lines up.
+
+<figure>
+	<Clip name="flocking" alt="10,000 robots flocking" width={640} height={360} autoplay />
+	<figcaption>The first 40 seconds of the run at 2x speed, rendered in Isaac Sim from the recording. Each agent is drawn as a quadruped robot. The disc under each robot marks its group: robots within 1.6 m of each other that head the same way (within 45 degrees) share a color, and robots in groups of fewer than five are gray. They start with random headings, form small groups within seconds, and the groups merge as they meet.</figcaption>
+</figure>
+
+## Run
+
+```bash
+python examples/flocking/flocking.py --n 10000 --seconds 300 --out flocking.jsonl
+```
+
+Useful flags: `--density` (agents per m², default 0.25), `--hetero` (mixed sensing ranges and speeds), `--record run.mrec` (record for replay), `--device cpu`.
+
+## What you get
+
+| Metric | Value at 300 s |
+|---|---|
+| Local order (alignment with own neighbors) | 0.999 |
+| Global polarization | 0.29 |
+| Speed | about 11x real time on one A100 40GB |
+
+![Local order and polarization over time](../../../../assets/figures/flocking.png)
+
+Robot model in the render: Unitree Go2 (BSD-3-Clause), from MuJoCo Menagerie.

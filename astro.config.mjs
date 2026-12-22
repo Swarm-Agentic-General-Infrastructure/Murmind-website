@@ -1,0 +1,79 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+
+// Where the site is served. To move to a custom domain, change this one line
+// (for example to 'https://murmind.ai/') and add public/CNAME.
+const SITE_URL = 'https://swarm-agentic-general-infrastructure.github.io/Murmind-website/';
+
+const { origin, pathname } = new URL(SITE_URL);
+
+export default defineConfig({
+	site: origin,
+	base: pathname,
+	trailingSlash: 'ignore',
+	integrations: [
+		starlight({
+			title: 'Murmind',
+			description:
+				'Large-scale agent-based simulator for embodied swarms with foundation-model-based controllers.',
+			favicon: '/favicon.svg',
+			social: [
+				{
+					icon: 'github',
+					label: 'GitHub',
+					href: 'https://github.com/Swarm-Agentic-General-Infrastructure/Murmind',
+				},
+			],
+			customCss: ['./src/styles/starlight.css'],
+			sidebar: [
+				{
+					label: 'Getting started',
+					items: [
+						{ label: 'Introduction', slug: 'docs' },
+						{ label: 'Installation', slug: 'docs/getting-started/installation' },
+						{ label: 'Quickstart', slug: 'docs/getting-started/quickstart' },
+					],
+				},
+				{
+					label: 'Concepts',
+					items: [
+						{ label: 'World and physics', slug: 'docs/concepts/world' },
+						{ label: 'Agents and attributes', slug: 'docs/concepts/attributes' },
+						{ label: 'Fields', slug: 'docs/concepts/fields' },
+						{ label: 'Skills', slug: 'docs/concepts/skills' },
+						{ label: 'Sensors', slug: 'docs/concepts/sensors' },
+						{ label: 'Models', slug: 'docs/concepts/models' },
+						{ label: 'Cognition', slug: 'docs/concepts/cognition' },
+						{ label: 'Skill learning', slug: 'docs/concepts/skill-learning' },
+						{ label: 'Objects and manipulation', slug: 'docs/concepts/objects' },
+						{ label: 'Ecology and evolution', slug: 'docs/concepts/ecology' },
+						{ label: 'Scenarios and CLI', slug: 'docs/concepts/scenarios' },
+						{ label: 'Checkpoints', slug: 'docs/concepts/checkpoints' },
+						{ label: 'Reinforcement learning', slug: 'docs/concepts/rl' },
+						{ label: 'Visualization and recording', slug: 'docs/concepts/visualization' },
+						{ label: 'Export to OpenUSD', slug: 'docs/concepts/usd' },
+						{ label: 'Decision logs and datasets', slug: 'docs/concepts/datasets' },
+					],
+				},
+				{
+					label: 'Examples',
+					items: [
+						{ label: 'Flocking', slug: 'docs/examples/flocking' },
+						{ label: 'Informed flock', slug: 'docs/examples/informed-flock' },
+						{ label: 'Warehouse', slug: 'docs/examples/warehouse' },
+						{ label: 'Evolution', slug: 'docs/examples/evolution' },
+						{ label: 'Skills learned from experience', slug: 'docs/examples/skill-learning' },
+						{ label: 'Collective transport', slug: 'docs/examples/transport' },
+						{ label: 'Sensors', slug: 'docs/examples/sensors' },
+						{ label: 'A skill of your own', slug: 'docs/examples/custom-skill' },
+						{ label: 'Models', slug: 'docs/examples/models' },
+						{ label: 'Learning in a shared world', slug: 'docs/examples/rl' },
+						{ label: 'Scenarios', slug: 'docs/examples/scenarios' },
+						{ label: 'Visualization', slug: 'docs/examples/viz' },
+					],
+				},
+			],
+		}),
+	],
+});

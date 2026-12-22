@@ -1,0 +1,38 @@
+---
+/**
+ * A looping, muted clip converted from a GIF: WebM and MP4 sources, a poster frame, and a link
+ * to the original GIF for browsers that cannot play video. Clips start when they scroll into
+ * view and pause when they leave it; with reduced motion they stay on the poster.
+ */
+import { url } from '../lib/url';
+
+interface Props {
+	name: string; // file stem in public/media
+	alt: string;
+	width: number;
+	height: number;
+	eager?: boolean;
+	autoplay?: boolean; // for pages without the landing page's play-when-visible script
+	class?: string;
+}
+const { name, alt, width, height, eager = false, autoplay = false, class: cls = '' } = Astro.props;
+---
+
+<video
+	class:list={['clip', cls]}
+	data-clip
+	autoplay={autoplay}
+	controls={autoplay}
+	muted
+	loop
+	playsinline
+	preload={eager ? 'auto' : 'none'}
+	poster={url(`media/${name}.jpg`)}
+	width={width}
+	height={height}
+	aria-label={alt}
+>
+	<source src={url(`media/${name}.webm`)} type="video/webm" />
+	<source src={url(`media/${name}.mp4`)} type="video/mp4" />
+	<a href={url(`media/${name}.gif`)}>{alt} (GIF)</a>
+</video>

@@ -1,0 +1,46 @@
+/* Murmind accent colors for the docs (dark first, with a light theme). */
+:root {
+	--sl-font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--sl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+	--sl-color-accent-low: #0b2f2c;
+	--sl-color-accent: #14b8a6;
+	--sl-color-accent-high: #99f6e4;
+	--sl-color-white: #f5f7fa;
+	--sl-color-gray-1: #e3e8ef;
+	--sl-color-gray-2: #c3cbd6;
+	--sl-color-gray-3: #8a95a5;
+	--sl-color-gray-4: #545e6d;
+	--sl-color-gray-5: #333b47;
+	--sl-color-gray-6: #1b2029;
+	--sl-color-black: #0c0f14;
+}
+:root[data-theme='light'] {
+	--sl-color-accent-low: #ccfbf1;
+	--sl-color-accent: #0f766e;
+	--sl-color-accent-high: #134e4a;
+	--sl-color-white: #0c0f14;
+	--sl-color-gray-1: #1b2029;
+	--sl-color-gray-2: #333b47;
+	--sl-color-gray-3: #545e6d;
+	--sl-color-gray-4: #8a95a5;
+	--sl-color-gray-5: #c3cbd6;
+	--sl-color-gray-6: #eef1f5;
+	--sl-color-gray-7: #f7f9fb;
+	--sl-color-black: #ffffff;
+}
+.site-title {
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+.sl-markdown-content img {
+	border-radius: 0.5rem;
+}
+.sl-markdown-content video {
+	width: 100%;
+	border-radius: 0.5rem;
+}
+.sl-markdown-content figure figcaption {
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-gray-3);
+	margin-top: 0.4rem;
+}
