@@ -31,7 +31,7 @@ Measured cost per reading with 100,000 agents on an A100: lidar 6.5 ms, neighbor
 
 ## Rates, noise and reproducibility
 
-Every sensor has a rate, Gaussian noise and a dropout probability. Each sensor also has `valid`: 1 where the last update succeeded, 0 where the agent carries no sensor, is dead, or the update dropped out. Noise comes from a random stream seeded by the world seed, the sensor name and the reading count, so runs are reproducible and give the same readings with and without CUDA graphs. Without sensors the simulation gives the same results as before.
+Every sensor has a rate, Gaussian noise and a dropout probability. Each sensor also has `valid`: 1 where the last update succeeded, 0 where the agent carries no sensor, is dead, or the update dropped out. Noise comes from a random stream seeded by the world seed, the sensor name and the reading count, so runs are reproducible.
 
 ## Sensors in skills and models
 

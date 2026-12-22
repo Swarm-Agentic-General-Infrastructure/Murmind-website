@@ -24,7 +24,7 @@ world.set_skill(ids, "flock", {"align": 1.0, "speed": 0.5})   # name, Skill valu
 
 ## Declaring a skill
 
-A new skill is one Warp function with declared parameters and inputs. Registering it is enough: Murmind generates its GPU kernel, launches it inside the CUDA graph for the agents that run it, and generates the validator and the tool description that models get. The simulator core is not touched.
+A new skill is one Warp function with declared parameters and inputs. Registering it is enough: Murmind generates its GPU kernel, launches it inside the CUDA graph for the agents that run it, and generates the validator and the tool description that models get.
 
 ```python
 import warp as wp
@@ -44,7 +44,7 @@ def orbit(i: int, ctx: SkillContext, p: Params):
 ```
 
 - The function gets the agent index `i`, a `SkillContext` (own state, neighbor list, random seed, skill period) and a struct `p` with one field per declared parameter.
-- Each declared input becomes one more argument: `"field:<name>"` gives a `FieldView`, `"vfield:<name>"` a `FieldView2`, and `"sensor:<sensor>.<output>"` a mounted sensor's output array (annotate the argument with its Warp type). A skill gets nothing it has not declared, which keeps skills local. New input kinds are added with `skillkit.register_input`.
+- Each declared input becomes one more argument: `"field:<name>"` gives a `FieldView`, `"vfield:<name>"` a `FieldView2`, and `"sensor:<sensor>.<output>"` a mounted sensor's output array (annotate the argument with its Warp type). A skill gets only the inputs it declares. New input kinds are added with `skillkit.register_input`.
 - `Param(low, high, default, kind, model, doc)`: bounds and defaults may name the agent's context (`"half_size"`, `"max_speed"`, `"0.8*max_speed"`). Kinds are `"float"`, `"int"`, `"speed"` (clamped to the body's max speed), `"neighbor"` (a model gives a local handle such as `neighbor:0`) and `"object"`. With `model=False` the parameter is hidden from models and its default is used.
 - Reusable pieces: `murmind.skills.flock_vector`, `wall_push`, `grid_value`, `obstacle_push`, and `skillkit.skill_rng`, `safe_normalize`.
 

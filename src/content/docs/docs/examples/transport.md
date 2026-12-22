@@ -37,4 +37,4 @@ sensor = world.add_sensor(ObjectSensor(k=4, max_range=4.0))                     
 world.remove_objects(world.objects.inside(goal, radius))                          # delivered
 ```
 
-Models see objects as handles such as `object:0` (`ObjectSensor.describe` through `Cognition(sensors=...)`), never as global ids.
+Models see objects as handles such as `object:0` (`ObjectSensor.describe` through `Cognition(sensors=...)`).

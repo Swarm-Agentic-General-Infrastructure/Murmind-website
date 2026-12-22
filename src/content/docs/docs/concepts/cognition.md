@@ -49,7 +49,7 @@ world.step(50_000)     # Cognition is an observer of the world
 
 ## Locality
 
-Observations hold only the agent's own state, its current neighbors by local handle (`neighbor:0`, nearest first), never by global id, its inbox and its memory. Skill calls that name a neighbor are checked against the current neighbor list.
+Observations hold only the agent's own state, its current neighbors by local handle (`neighbor:0`, nearest first), its inbox and its memory. Skill calls that name a neighbor are checked against the current neighbor list.
 
 ## Local communication
 
@@ -60,6 +60,6 @@ channel = LocalChannel(world.n, ChannelConfig(range=3.0, delay=0.2, drop=0.1), s
 cog = Cognition(world, controllers, cfg, channel=channel)
 ```
 
-A broadcast reaches the sender's current neighbors within the channel range; a direct message goes to one neighbor. There is no global channel. Messages arrive late and are sometimes lost, and every message is counted in tokens as a communication cost.
+A broadcast reaches the sender's current neighbors within the channel range; a direct message goes to one neighbor. Messages arrive late and are sometimes lost, and every message is counted in tokens as a communication cost.
 
 For fast signals between skills there is also the `RangeBearing` sensor, a GPU broadcast of small vectors with range and bearing (see [sensors](../sensors/)).

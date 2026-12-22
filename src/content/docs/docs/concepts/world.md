@@ -24,7 +24,7 @@ world.time             # simulated seconds
 - Physics runs every tick: 2.5D discs with penalty contacts against each other, the walls and obstacle boxes. Each agent's drive tracks the desired velocity its skill gives.
 - Sensing and skills run every `physics_hz // skill_hz` ticks.
 - Neighbor sensing gives each agent at most `k_nearest` nearest agents within its own `sense_radius`. A large k with a radius gives metric neighbors, a small k such as 7 gives topological neighbors as in starling flocks.
-- On CUDA devices one skill period (sensing, skills and its physics ticks) is captured once as a CUDA graph and replayed. Results are the same with far fewer kernel launches.
+- On CUDA devices one skill period (sensing, skills and its physics ticks) is captured once as a CUDA graph and replayed, with far fewer kernel launches.
 
 Observers such as a `Recorder` or the cognition layer attach with `world.attach(observer)`. An observer with an integer `every` runs only at those ticks, which lets the steps in between run as CUDA graphs.
 
@@ -32,7 +32,7 @@ Observers such as a `Recorder` or the cognition layer attach with `world.attach(
 
 `Environment(boxes=..., active=..., fields=..., resources=...)` holds axis-aligned obstacle boxes `(xmin, ymin, xmax, ymax)`. Each box can be switched during a run with `world.set_box_active(index, active)`, so the environment itself can change (a blocked aisle, a closed door). The switch is recorded in `world.events`.
 
-Navigation fields (`murmind.environment.nav_fields`) give, for every cell of a grid, the direction of the shortest obstacle-free path to a goal and the remaining path length. Different agents may hold different fields for the same goal, an outdated map and an updated one, which is how knowledge enters the swarm locally.
+Navigation fields (`murmind.environment.nav_fields`) give, for every cell of a grid, the direction of the shortest obstacle-free path to a goal and the remaining path length. Different agents may hold different fields for the same goal, an outdated map and an updated one.
 
 Scenes are environments generated from a few parameters and a seed (`murmind.scenes`: `open_arena`, `pillars`, `wall_with_gaps`, `combine`). The same parameters and seed always give the same scene.
 

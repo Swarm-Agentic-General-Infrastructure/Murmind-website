@@ -23,7 +23,7 @@ Agents sense resources only where they stand. The `forage` skill samples the cel
 
 ## Evolution inside a run
 
-The simulator provides the mechanism; the rule is yours. Deaths happen on the GPU when energy runs out. Births happen in `murmind.evolution.Lifecycle` a few times per simulated second: every living agent whose energy is at least `reproduce_at` may have one offspring beside it, in a free slot.
+Deaths happen on the GPU when energy runs out. Births happen in `murmind.evolution.Lifecycle` a few times per simulated second: every living agent whose energy is at least `reproduce_at` may have one offspring beside it, in a free slot.
 
 ```python
 from murmind.evolution import Lifecycle, forage_genome
@@ -35,7 +35,7 @@ life.stats()                  # traits of the living
 
 - The traits are the agent's skill parameters. A `Genome` names them and gives their bounds and mutation sizes. `forage_genome()` covers the eight traits of `forage`.
 - `reproduce(parent_params, parent_energy, rng) -> (child_params, child_energy, parent_energy)` decides the offspring's traits and how energy is split. The default copies the parent's traits with Gaussian mutation and halves the energy.
-- Nothing global chooses a parent. An agent reproduces from its own energy, at its own position. Each birth is logged, so lineages can be rebuilt.
+- An agent reproduces from its own energy, at its own position. Each birth is logged, so lineages can be rebuilt.
 
 For evolution by generations instead, use `world.agent_state()` after a run and `world.spawn()` to start the next one.
 

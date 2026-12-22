@@ -19,9 +19,9 @@ ctrl = ModelController(backend, ChatFormatter(TextFormatter(), system=MY_PROMPT)
                        max_tokens=256, name="planner", version="v3")
 ```
 
-Sensor readings can go into the observation: `Cognition(..., sensors={"camera": camera.describe, "radio": radio.received})`. Agent ids in them become the local handles the agent uses elsewhere (`neighbor:k`, or `seen:k` for an agent that is not among its neighbors) and global positions are dropped, so the model input stays local.
+Sensor readings can go into the observation: `Cognition(..., sensors={"camera": camera.describe, "radio": radio.received})`. Agent ids in them become the local handles the agent uses elsewhere (`neighbor:k`, or `seen:k` for an agent that is not among its neighbors) and global positions are dropped.
 
-The prompt is yours: any function `(agent_id, event, obs) -> str | messages | ModelInput` is a formatter. The schema for constrained decoding and the tool definitions come from the skills registered in `murmind.skillkit` (`decision_schema()`, `skill_tools()`), so a new skill, preset or composite reaches the models without further work. Outcome lines of composite skills list each step, so they are also the evidence for summarizing new skills.
+Any function `(agent_id, event, obs) -> str | messages | ModelInput` is a formatter. The schema for constrained decoding and the tool definitions come from the skills registered in `murmind.skillkit` (`decision_schema()`, `skill_tools()`), so a new skill, preset or composite reaches the models without further work. Outcome lines of composite skills list each step, so they are also the evidence for summarizing new skills.
 
 ## A new backend in 20 lines
 
@@ -77,7 +77,7 @@ python -m murmind.dataset preferences decisions.jsonl --out pairs.jsonl
 python -m murmind.dataset trajectories decisions.jsonl --out best.jsonl --window 30 --top 0.1
 ```
 
-In Python, `dataset.sft(recs, keep=...)`, `dataset.preferences(recs, score=..., key=...)` and `dataset.trajectories(recs, score=...)` take your own filters and score functions. Exported inputs are the logged model inputs only, so a fine-tuned model sees exactly what the agent saw.
+In Python, `dataset.sft(recs, keep=...)`, `dataset.preferences(recs, score=..., key=...)` and `dataset.trajectories(recs, score=...)` take your own filters and score functions. Exported inputs are the logged model inputs.
 
 `switch_models.py` runs all of this with mock models:
 

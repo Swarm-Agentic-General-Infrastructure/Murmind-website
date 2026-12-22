@@ -7,7 +7,7 @@ import Clip from '../../../../components/Clip.astro';
 
 A flock in which some agents are controlled by a language model. Only part of the model agents know where the goal is. They decide when to lead, when to follow and what to tell their neighbors, and they lead the rest of the swarm to the goal. All other agents run the `flock` skill.
 
-Each model agent wakes on events (a message, a finished or failed skill, new neighbors, a heartbeat), gets a local observation and returns skill calls and messages as JSON. Agents never see global ids, only their neighbors.
+Each model agent wakes on events (a message, a finished or failed skill, new neighbors, a heartbeat), gets a local observation and returns skill calls and messages as JSON.
 
 <figure>
 	<Clip name="informed_flock" alt="Informed flock" width={640} height={360} autoplay />

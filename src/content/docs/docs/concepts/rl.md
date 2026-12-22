@@ -16,7 +16,7 @@ obs = env.reset(seed=0)
 obs, reward, done, info = env.step(policy(obs))
 ```
 
-- **Locality.** Observations are built per agent from its own state and its sensors only. Rewards and termination may use global information, since they are never shown to the agents.
+- **Locality.** Observations are built per agent from its own state and its sensors. Rewards and termination may use global information.
 - **Batched.** Observations `(n_agents, obs_dim)`, actions `(n_agents, act_dim)`, rewards and dones `(n_agents,)`.
 - **Fast resets.** `build()` returns a fresh world. The environment takes a [checkpoint](../checkpoints/) of it once, and every reset restores and reseeds it. `reset_fn(world, rng)` may randomize the start, and `reset(from_=checkpoint)` starts from any saved state.
 
@@ -29,7 +29,7 @@ obs, reward, done, info = env.step(policy(obs))
 | `"self:vel_body"` | own velocity in the body frame (forward, left) |
 | `"self:speed"`, `"self:status"`, `"self:skill"`, `"self:nbr_count"` | own state |
 | `"self:heading"`, `"self:pos"`, `"self:vel"` | own heading and self-localization (world frame) |
-| `callable(world, ids)` | anything else; its locality is your responsibility |
+| `callable(world, ids)` | anything else |
 
 ## Actions
 

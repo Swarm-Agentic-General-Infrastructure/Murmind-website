@@ -3,7 +3,7 @@ title: Visualization and recording
 description: Record runs headless at full speed, then render top-down videos or replay them in Rerun.
 ---
 
-The simulator never renders. It records, and runs headless at full speed. A recording is the single source of truth for replay, analysis and export.
+The simulator records, and runs headless at full speed. Replay, analysis and export start from the recording.
 
 ## Recording
 

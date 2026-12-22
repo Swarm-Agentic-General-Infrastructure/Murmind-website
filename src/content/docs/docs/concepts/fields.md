@@ -15,7 +15,7 @@ world.fields["food"].numpy()     # (h, w) on the host
 
 ## Reading fields in kernels
 
-Agents only read a field where they are. A skill declares the input `"field:<name>"` (or `"vfield:<name>"` for vec2 fields) and receives a `FieldView` (or `FieldView2`). Helpers in `murmind.fields`:
+A skill declares the input `"field:<name>"` (or `"vfield:<name>"` for vec2 fields) and receives a `FieldView` (or `FieldView2`). Helpers in `murmind.fields`:
 
 | Function | Returns |
 |---|---|

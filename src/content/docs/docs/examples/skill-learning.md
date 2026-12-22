@@ -5,10 +5,6 @@ description: Evolved traits and decision logs are summarized into presets and co
 
 Different environments give rise to different skills. This example runs the [skill learning](../../concepts/skill-learning/) loop twice: once on traits evolved in two environments, and once on the decision log of model agents.
 
-:::note
-The results below use rule-based mock models. Runs with real foundation models are not reported yet.
-:::
-
 ## Run
 
 ```bash

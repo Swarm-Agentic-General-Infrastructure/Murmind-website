@@ -19,9 +19,7 @@ world.remove_objects(ids[:2])
 
 Contacts between agents and objects, objects and objects, and objects and walls or obstacle boxes are penalty contacts computed every physics tick. The ground acts on an object by Coulomb friction plus viscous damping. An agent pushes with its drive force, so an object whose static friction exceeds what one agent can push needs several agents.
 
-An agent holds at most one object, by a stiff damped spring to the point where it grasped. Several holders carry one object together and its rotation follows their forces. A grip lets go when it is stretched too far, or when the object is removed or the agent dies. Every force between an agent and an object is computed by each side from the same state, so results are reproducible and the forces are equal and opposite.
-
-A world without objects runs the same kernels as before and gives the same results.
+An agent holds at most one object, by a stiff damped spring to the point where it grasped. Several holders carry one object together and its rotation follows their forces. A grip lets go when it is stretched too far, or when the object is removed or the agent dies.
 
 ## Manipulation skills
 
@@ -37,6 +35,6 @@ The skills are registered when the world gets its first objects, so models are o
 
 ## Objects and models
 
-Models see objects as local handles such as `object:0`, from what their sensors report (`ObjectSensor.describe` through `Cognition(sensors=...)`), never as global ids. The lidar and the semantic camera also see objects.
+Models see objects as local handles such as `object:0`, from what their sensors report (`ObjectSensor.describe` through `Cognition(sensors=...)`). The lidar and the semantic camera also see objects.
 
 See the [collective transport example](../../examples/transport/).

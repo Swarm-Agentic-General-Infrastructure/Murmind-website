@@ -5,7 +5,7 @@ description: 300 agents share one small policy that learns to bring the swarm to
 
 300 agents start scattered over an 80 m arena and run the FLOCK skill. They all use one small policy (parameter sharing): from what each agent senses itself, the number of neighbors it sees and its own speed, the policy sets that agent's align, cohere, separate and speed twice per second. An agent's reward is how many neighbors it has, so the swarm is rewarded for coming together.
 
-The environment is `murmind.rl.SwarmEnv`: one world in which all learning agents act at once. Observations come only from each agent's own state and sensors; the reward may use more. Every episode starts from a checkpoint of the world ([checkpoints](../../concepts/checkpoints/)) that is restored and reseeded, instead of building the world again. The policy is trained with evolution strategies, and all candidates of one iteration start from the same state.
+The environment is `murmind.rl.SwarmEnv`: one world in which all learning agents act at once. Observations come from each agent's own state and sensors; the reward may use more. Every episode starts from a checkpoint of the world ([checkpoints](../../concepts/checkpoints/)) that is restored and reseeded. The policy is trained with evolution strategies, and all candidates of one iteration start from the same state.
 
 ## Run
 

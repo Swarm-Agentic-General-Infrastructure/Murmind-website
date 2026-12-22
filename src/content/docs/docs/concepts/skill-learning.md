@@ -5,7 +5,7 @@ description: The swarm writes its own skills. Evidence, summarizers, validation,
 
 Different environments give rise to different skills. `murmind.skilllearn` turns experience from runs and training into new skills, checks them, tests them, keeps them in a library and offers each agent the ones that fit its scene. Every skill it produces is named, explainable and reusable.
 
-The simulator provides the loop. What summarizes (a clustering, a model, a person), with which prompt and when, is your choice; the summarizers in the package are defaults and examples.
+Any callable can summarize. The summarizers in the package are defaults.
 
 ```python
 from murmind.skilllearn import (PresetMiner, SequenceMiner, LLMSummarizer, SkillLibrary, SceneRetriever,

@@ -5,7 +5,7 @@ description: Run a flocking swarm from Python or from a scenario file, then rend
 
 ## A swarm in Python
 
-Each agent sees its 7 nearest neighbors within 3 m and runs the built-in `flock` skill. There is no global coordinator.
+Each agent sees its 7 nearest neighbors within 3 m and runs the built-in `flock` skill.
 
 ```python
 import numpy as np
@@ -28,7 +28,7 @@ rec.close()
 
 - `World(cfg, agents, env=None)` holds every agent's state on the GPU. Physics runs at `physics_hz` (500 by default), sensing and skills at `skill_hz` (50).
 - `world.set_skill(ids, skill, params)` takes a skill name, a `Skill` value or an id. Parameters are a list in declaration order, a dict by name, or one row per agent.
-- `world.observe()` returns collective metrics computed from the global state. They are for measurement only and never reach an agent.
+- `world.observe()` returns collective metrics computed from the global state.
 
 ## The same run from a scenario file
 

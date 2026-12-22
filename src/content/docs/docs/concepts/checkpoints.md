@@ -3,13 +3,13 @@ title: Checkpoints
 description: Save everything that decides a world's future, restore it, and fork from it.
 ---
 
-A checkpoint holds state, not code. The world is rebuilt by the same code that built it, and the checkpoint is then restored into it in place.
+A checkpoint holds state. The world is rebuilt by the same code that built it, and the checkpoint is then restored into it in place.
 
 ```python
 world.save("t600.mckpt")                  # or blob = world.snapshot()
 ...                                       # later, possibly in another process:
 world = build()                           # the same construction code
-world.restore("t600.mckpt")               # tick, GPU state, host state; the run goes on as if never stopped
+world.restore("t600.mckpt")               # tick, GPU state, host state; the run goes on
 ```
 
 Running 2T ticks in one go, or T ticks, save, restore in a fresh process and T more, gives bitwise identical states, metrics and recordings.

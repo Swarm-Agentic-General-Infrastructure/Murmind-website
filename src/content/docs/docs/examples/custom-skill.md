@@ -3,7 +3,7 @@ title: A skill of your own
 description: One Warp function becomes a GPU kernel, a validator and a tool description for models.
 ---
 
-A new skill is one Warp function with declared parameters and inputs. Registering it is enough: Murmind generates its GPU kernel, launches it inside the CUDA graph for the agents that run it, and generates the validator and the tool description that models get. The simulator core is not touched.
+A new skill is one Warp function with declared parameters and inputs. Registering it is enough: Murmind generates its GPU kernel, launches it inside the CUDA graph for the agents that run it, and generates the validator and the tool description that models get.
 
 ```python
 @murmind.skill(
@@ -22,7 +22,7 @@ skillkit.skill_schemas(["orbit"])                       # JSON schema for tool c
 skillkit.validate_call("orbit", {"radius": 3}, ctx)     # what Cognition does with a model's call
 ```
 
-- The function gets the agent index `i`, a `SkillContext` (own state, neighbor list, random seed, skill period) and a struct `p` with one field per declared parameter. Each declared input becomes one more argument: `"field:<name>"` gives a scalar field of the world as a `FieldView` (read it with `murmind.fields.field_sample`, `field_gradient`, ...), `"vfield:<name>"` a vec2 field such as `"vfield:obstacle_repulsion"` as a `FieldView2`. `"sensor:<sensor>.<output>"` gives a mounted sensor's output array, e.g. `"sensor:lidar.ranges"` (annotate the argument with its type, `wp.array2d(dtype=float)`), or one of its inputs a skill may write, e.g. `"sensor:range_bearing.tx"` to broadcast. New input kinds are added with `skillkit.register_input(kind, warp_struct, bind)`. A skill gets nothing it has not declared.
+- The function gets the agent index `i`, a `SkillContext` (own state, neighbor list, random seed, skill period) and a struct `p` with one field per declared parameter. Each declared input becomes one more argument: `"field:<name>"` gives a scalar field of the world as a `FieldView` (read it with `murmind.fields.field_sample`, `field_gradient`, ...), `"vfield:<name>"` a vec2 field such as `"vfield:obstacle_repulsion"` as a `FieldView2`. `"sensor:<sensor>.<output>"` gives a mounted sensor's output array, e.g. `"sensor:lidar.ranges"` (annotate the argument with its type, `wp.array2d(dtype=float)`), or one of its inputs a skill may write, e.g. `"sensor:range_bearing.tx"` to broadcast. New input kinds are added with `skillkit.register_input(kind, warp_struct, bind)`. A skill gets only the inputs it declares.
 - Reusable pieces: `murmind.skills.flock_vector`, `wall_push`, `grid_value`, `obstacle_push`, `skillkit.skill_rng`, `safe_normalize`. The six built-in skills in `murmind/skills.py` are written the same way.
 - Without a Warp function: `skillkit.preset(name, base, values)` names a parameter set of an existing skill, and `skillkit.composite(name, steps)` chains skill calls (each step ends when its skill is done, or on its timeout). Both can be registered while a world runs.
 

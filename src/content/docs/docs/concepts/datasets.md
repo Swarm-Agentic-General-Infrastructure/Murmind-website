@@ -15,11 +15,11 @@ With `CognitionConfig(log_path=...)`, or `Cognition(..., log=DecisionLog(path, m
 | `switch` | a model switch: time, agents, controller, what happened to answers in flight |
 | `meta` | what the run was, for example the scene; the first line, if given |
 
-Local metrics are the agent's own position and neighbor count by default; `metrics(cog, agent) -> dict` adds more. They label outcomes only and never enter the model input. Outcome lines are also the evidence for [skill learning](../skill-learning/).
+Local metrics are the agent's own position and neighbor count by default; `metrics(cog, agent) -> dict` adds more. They label outcomes. Outcome lines are also the evidence for [skill learning](../skill-learning/).
 
 ## Training data
 
-`murmind.dataset` joins every decision with the outcomes of the skill calls it started and exports what a model was given and what it answered. Inputs are exactly the logged model input, so a fine-tuned model sees exactly what the agent saw. Outcomes and metric changes select and score examples and never enter an input.
+`murmind.dataset` joins every decision with the outcomes of the skill calls it started and exports what a model was given and what it answered. Inputs are the logged model inputs. Outcomes and metric changes select and score examples.
 
 ```bash
 python -m murmind.dataset sft decisions.jsonl --out sft.jsonl --keep succeeded
