@@ -191,21 +191,24 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 						<p class="kicker">04 · The environment shapes what a swarm learns</p>
 						<h2>Different worlds, different skills</h2>
 						<p>
-							The same starting swarm evolves in two worlds that differ only in where the food is. Where food is spread
-							evenly, it develops a roaming skill. Where food sits in patches, it develops a settling skill and forms
-							groups.
+							The same starting swarm evolves on two food fields with the same scale and the same total. One field is
+							fixed, the other changes every 60 s. Where food stays put, the swarm evolves a "settle and aggregate"
+							skill. Where it keeps moving, it evolves a "travel with the food" skill.
 						</p>
 						<table class="mini">
-							<thead><tr><th>After 24 simulated hours</th><th>Even food</th><th>Patchy food</th></tr></thead>
+							<thead><tr><th>After 6 h, 3 seeds</th><th>Fixed</th><th>Every 60 s</th></tr></thead>
 							<tbody>
-								<tr><td>Evolved speed</td><td>0.42 m/s</td><td>0.14 m/s</td></tr>
-								<tr><td>Generations</td><td>62</td><td>140</td></tr>
-								<tr><td>Groups of 5 or more</td><td>0</td><td>57</td></tr>
+								<tr><td>Generations</td><td>70</td><td>211</td></tr>
+								<tr><td>Evolved speed</td><td>0.17 m/s</td><td>0.52 m/s</td></tr>
+								<tr><td>Evolved alignment</td><td>0.19</td><td>0.99</td></tr>
+								<tr><td>Evolved cohesion</td><td>0.58</td><td>0.21</td></tr>
+								<tr><td>Share in groups of 5 or more</td><td>43%</td><td>19%</td></tr>
 							</tbody>
 						</table>
+						<p class="skills"><span>settle and aggregate</span> vs <span>travel with the food</span></p>
 					</div>
 					<div class="media">
-						<Clip name="evolution" alt="Evolution in two environments" width={960} height={620} />
+						<Clip name="evolution" alt="Evolution in two environments" width={960} height={712} />
 					</div>
 				</div>
 			</section>
@@ -703,6 +706,19 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 	.mini th {
 		color: var(--muted);
 		font-weight: 600;
+	}
+	.pillar p.skills {
+		margin-top: 18px;
+		font-size: 15px;
+	}
+	.skills span {
+		display: inline-block;
+		padding: 3px 10px;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		color: var(--text);
+		font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+		font-size: 13px;
 	}
 	.mini td:not(:first-child) {
 		font-variant-numeric: tabular-nums;

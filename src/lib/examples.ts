@@ -38,7 +38,7 @@ export const examples: Example[] = [
 		title: 'Evolution',
 		slug: 'evolution',
 		clip: 'evolution',
-		text: 'The same swarm evolves different skills where food differs.',
+		text: 'On fixed food the swarm evolves to settle; on moving food, to travel with it.',
 	},
 	{
 		title: 'Skills learned from experience',
