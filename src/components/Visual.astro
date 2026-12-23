@@ -1,0 +1,30 @@
+---
+/**
+ * Inlines one of the reusable SVGs in src/visuals, so it takes the page's theme colors. The same
+ * files are served on their own at /visuals/<name>.svg. With `tall`, the portrait version
+ * (<name>-tall.svg) replaces the wide one on narrow screens.
+ */
+interface Props {
+	name: string; // file stem in src/visuals, e.g. 'scale' or 'icons/sensors'
+	tall?: boolean;
+	class?: string;
+}
+const files = import.meta.glob<string>('../visuals/**/*.svg', { query: '?raw', import: 'default', eager: true });
+const { name, tall = false, class: cls = '' } = Astro.props;
+const get = (n: string) => {
+	const svg = files[`../visuals/${n}.svg`];
+	if (!svg) throw new Error(`no visual named ${n}`);
+	return svg;
+};
+---
+
+{
+	tall ? (
+		<div class:list={['visual', cls]}>
+			<div class="v-wide" set:html={get(name)} />
+			<div class="v-tall" set:html={get(`${name}-tall`)} />
+		</div>
+	) : (
+		<div class:list={['visual', cls]} set:html={get(name)} />
+	)
+}

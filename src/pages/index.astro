@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Clip from '../components/Clip.astro';
+import Visual from '../components/Visual.astro';
 import { examples } from '../lib/examples';
 import { GITHUB, url } from '../lib/url';
 
@@ -15,20 +16,20 @@ const bibtex = `@software{murmind2026,
   url    = {https://github.com/Swarm-Agentic-General-Infrastructure/Murmind}
 }`;
 
-const hero = [
-	{ name: 'flocking', alt: '10,000 robots flocking', caption: '10,000 robots flocking at 17x real time on one GPU.' },
-	{ name: 'informed_flock', alt: 'Informed flock', caption: 'Robots that know the goal (orange) lead the swarm there.' },
-	{ name: 'warehouse', alt: 'Warehouse', caption: 'News of a blocked aisle passes from robot to robot.' },
+const clips = [
+	{ name: 'flocking', alt: '10,000 robots flocking', caption: '10,000 robots flocking at 17x real time' },
+	{ name: 'informed_flock', alt: 'Informed flock', caption: 'Robots that know the goal (orange) lead the swarm' },
+	{ name: 'warehouse', alt: 'Warehouse', caption: 'News of a blocked aisle passes from robot to robot' },
 ];
 
-const devs = [
-	'Pluggable sensors, skills and models',
-	'Hot-switching models mid-run',
-	'Fine-tuning data for external trainers',
-	'RL interface',
-	'Checkpoints and forks',
-	'Rerun replay',
-	'OpenUSD export to Isaac Sim',
+const platform = [
+	{ icon: 'sensors', label: 'GPU sensors', href: 'docs/concepts/sensors/' },
+	{ icon: 'scenario', label: 'Scenario files', href: 'docs/concepts/scenarios/' },
+	{ icon: 'checkpoint', label: 'Checkpoints and forks', href: 'docs/concepts/checkpoints/' },
+	{ icon: 'rl', label: 'RL environment', href: 'docs/concepts/rl/' },
+	{ icon: 'replay', label: 'Rerun replay', href: 'docs/concepts/visualization/' },
+	{ icon: 'usd', label: 'OpenUSD export', href: 'docs/concepts/usd/' },
+	{ icon: 'plugins', label: 'Plugins', href: 'docs/concepts/extensions/' },
 ];
 const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 ---
@@ -47,7 +48,6 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		{site && <meta property="og:image" content={new URL(url('media/flocking.jpg'), Astro.site).href} />}
 		<meta name="twitter:card" content="summary_large_image" />
 		<link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
-		<link rel="preload" as="image" href={url('media/flocking.jpg')} />
 		<script is:inline>
 			// Dark first: light only when chosen (shared with the docs' theme setting).
 			try {
@@ -61,6 +61,9 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 				<a class="wordmark" href={url('')}>Murmind</a>
 				<nav aria-label="Main">
 					<a href="#scale">Scale</a>
+					<a href="#models">Models</a>
+					<a href="#skills">Skills</a>
+					<a href="#finetune">Fine-tuning</a>
 					<a href="#examples">Examples</a>
 					<a href={url('docs/')}>Docs</a>
 					<a href={GITHUB} rel="noopener">GitHub</a>
@@ -74,7 +77,9 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 
 		<main>
 			<section class="hero">
-				<div class="wrap">
+				<canvas class="swarm" data-swarm data-clear="center" aria-hidden="true"></canvas>
+				<div class="hero-veil" aria-hidden="true"></div>
+				<div class="wrap hero-in">
 					<p class="eyebrow">Open source · Apache-2.0</p>
 					<h1>Large-scale agent-based simulator for embodied swarms with foundation-model-based controllers</h1>
 					<p class="slogan">To scale is to coordinate. Collective intelligence emerges from interaction.</p>
@@ -85,153 +90,107 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 							GitHub
 						</a>
 					</div>
-				</div>
-				<div class="wrap-wide hero-clips">
-					{
-						hero.map((h, k) => (
-							<figure class="hero-clip">
-								<Clip name={h.name} alt={h.alt} width={640} height={360} eager={k === 0} />
-								<figcaption>{h.caption}</figcaption>
-							</figure>
-						))
-					}
+					<ul class="proof" aria-label="Measured on one A100">
+						<li><b>200,000</b> robots</li>
+						<li><b>5.7x</b> real time</li>
+						<li><b>1</b> GPU</li>
+					</ul>
 				</div>
 			</section>
 
-			<section class="stats" id="scale" aria-label="Scale">
-				<div class="wrap stats-in">
-					<div class="stat"><span class="num">200,000</span><span class="lbl">robots</span></div>
-					<div class="stat"><span class="num">5.7x</span><span class="lbl">real time</span></div>
-					<div class="stat"><span class="num">1</span><span class="lbl">GPU</span></div>
-				</div>
-				<p class="wrap stats-note">Flocking with 7 nearest neighbors each, on one A100 40GB. 10,000 robots run at 17x real time.</p>
-			</section>
-
-			<section class="pillar">
-				<div class="wrap pillar-in">
-					<div class="text">
-						<p class="kicker">01 · Massive scale</p>
-						<h2>Hundreds of thousands of robots on one GPU</h2>
-						<p>
-							Every robot's state lives on the GPU, and each skill period of sensing, skills and physics is captured once
-							as a CUDA graph and replayed. It records and runs headless at full speed.
-						</p>
-						<ul class="facts">
-							<li><b>10,000</b> robots flocking at <b>17x</b> real time, <b>200,000</b> at <b>5.7x</b></li>
-							<li>With a 32-beam lidar on every robot, <b>100,000</b> robots take <b>6.5 ms</b> per reading</li>
-							<li>A mixed warehouse fleet of <b>476</b> robots at about <b>13x</b> real time</li>
-						</ul>
-					</div>
-					<div class="media">
-						<Clip name="flocking" alt="10,000 robots flocking" width={640} height={360} />
-					</div>
-				</div>
-			</section>
-
-			<section class="pillar alt">
-				<div class="wrap pillar-in reverse">
-					<div class="text">
-						<p class="kicker">02 · Foundation models as controllers</p>
-						<h2>Each robot's model reads its local view and calls skills</h2>
-						<p>
-							A robot wakes on events, such as a message, a finished skill or new neighbors. Its model sees only what the
-							robot senses around it and answers with skill calls and messages, such as following a neighbor, pushing an
-							object or messaging a peer. The skills carry out the motion on the GPU, and coordination grows out of these
-							local interactions.
-						</p>
-						<ul class="facts">
-							<li><b>10,000</b> robots, <b>1,000</b> of them run by Qwen3-8B, model and simulation on one A100</li>
-							<li>Any OpenAI-compatible server, batched through one gateway</li>
-						</ul>
-					</div>
-					<div class="media">
-						<Clip name="informed_flock" alt="Informed flock" width={640} height={360} />
-					</div>
-				</div>
-			</section>
-
-			<section class="pillar">
+			<section class="sec" id="scale">
 				<div class="wrap">
-					<div class="text narrow">
-						<p class="kicker">03 · The swarm writes its own skills</p>
-						<h2>Skills summarized from experience, tested, and reused</h2>
-						<p>
-							Murmind turns what a swarm did into new skills. It reads decision logs and evolved traits, proposes skills,
-							validates them, A/B-tests them against the baseline, keeps the winners in a library and offers them to the
-							robots that need them. Every skill is named, explainable and reusable.
-						</p>
+					<header class="sec-head">
+						<p class="kicker">01 · Scale</p>
+						<h2>Hundreds of thousands of robots. One GPU.</h2>
+					</header>
+					<div class="scale-grid">
+						<Visual name="scale" class="panel-v" />
+						<Visual name="lidar" class="panel-v" />
+						<Visual name="fleet" class="panel-v" />
 					</div>
-					<div class="grow">
-						<div class="panel">
-							<p class="ph"><span class="step">01</span> Robots act</p>
-							<div class="log">
-								<div class="row"><i>robot 12</i><span class="c">search</span><span class="seq"><span class="c">explore</span><span class="c">pick_up</span><span class="c">go_to_site</span></span></div>
-								<div class="row"><i>robot 40</i><span class="seq"><span class="c">explore</span><span class="c">pick_up</span><span class="c">go_to_site</span></span><span class="c">search</span></div>
-								<div class="row"><i>robot 73</i><span class="c">bring_home</span><span class="seq"><span class="c">explore</span><span class="c">pick_up</span><span class="c">go_to_site</span></span></div>
-								<div class="row"><i>robot 88</i><span class="seq"><span class="c">explore</span><span class="c">pick_up</span><span class="c">go_to_site</span></span><span class="c">bring_home</span></div>
-							</div>
-							<p class="pc">Every skill call is logged with its outcome. The same successful sequence keeps showing up.</p>
-						</div>
-						<div class="panel">
-							<p class="ph"><span class="step">02</span> A new skill</p>
-							<div class="skill">
-								<b>explore_then_<wbr />pick_up_then_<wbr />go_to_site</b>
-								<div class="inner"><span class="c">explore</span><span class="c">pick_up</span><span class="c">go_to_site</span></div>
-							</div>
-							<p class="verdict">A/B test against the baseline, over seeds → admitted</p>
-							<p class="pc">The sequence becomes one skill. A model can also write a playbook in plain language.</p>
-						</div>
-						<div class="panel">
-							<p class="ph"><span class="step">03</span> The next generation</p>
-							<div class="skill big">
-								<b>a larger skill</b>
-								<div class="inner"><span class="c nest">explore_then_<wbr />pick_up_then_<wbr />go_to_site</span><span class="c">bring_home</span></div>
-							</div>
-							<div class="retired"><span class="c">an unused skill</span> retired</div>
-							<p class="pc">Robots call the library. Learned skills become steps of longer ones, unused ones are forgotten.</p>
-						</div>
-					</div>
-					<p class="flow">Evidence → Summarize → Validate → A/B test → Library → Retrieve, every generation</p>
-					<p class="more"><a href={url('docs/concepts/skill-learning/')}>How skill learning works →</a></p>
-				</div>
-			</section>
-
-			<section class="pillar alt">
-				<div class="wrap pillar-in">
-					<div class="text">
-						<p class="kicker">04 · The environment shapes what a swarm learns</p>
-						<h2>Different worlds, different skills</h2>
-						<p>
-							The same starting swarm evolves on two food fields with the same scale and the same total. One field is
-							fixed, the other changes every 60 s. Where food stays put, the swarm evolves a "settle and aggregate"
-							skill. Where it keeps moving, it evolves a "travel with the food" skill.
-						</p>
-						<table class="mini">
-							<thead><tr><th>After 6 h, 3 seeds</th><th>Fixed</th><th>Every 60 s</th></tr></thead>
-							<tbody>
-								<tr><td>Generations</td><td>70</td><td>211</td></tr>
-								<tr><td>Evolved speed</td><td>0.17 m/s</td><td>0.52 m/s</td></tr>
-								<tr><td>Evolved alignment</td><td>0.19</td><td>0.99</td></tr>
-								<tr><td>Evolved cohesion</td><td>0.58</td><td>0.21</td></tr>
-								<tr><td>Share in groups of 5 or more</td><td>43%</td><td>19%</td></tr>
-							</tbody>
-						</table>
-						<p class="skills"><span>settle and aggregate</span> vs <span>travel with the food</span></p>
-					</div>
-					<div class="media">
-						<Clip name="evolution" alt="Evolution in two environments" width={960} height={712} />
+					<div class="clips">
+						{
+							clips.map((c) => (
+								<figure class="clip-fig">
+									<Clip name={c.name} alt={c.alt} width={640} height={360} />
+									<figcaption>{c.caption}</figcaption>
+								</figure>
+							))
+						}
 					</div>
 				</div>
 			</section>
 
-			<section class="devs" aria-label="Built for developers">
+			<section class="sec alt" id="models">
 				<div class="wrap">
-					<p class="kicker">Built for developers</p>
-					<ul class="chips">{devs.map((d) => <li>{d}</li>)}</ul>
+					<header class="sec-head">
+						<p class="kicker">02 · Foundation-model control</p>
+						<h2>Every robot is its own agent.</h2>
+						<p class="lead">Its model sees only the robot's state, its neighbors and its messages, and calls skills.</p>
+					</header>
+					<Visual name="control" tall class="panel-v wide" />
+				</div>
+			</section>
+
+			<section class="sec" id="skills">
+				<div class="wrap">
+					<header class="sec-head">
+						<p class="kicker">03 · Self-summarized skills</p>
+						<h2>The swarm writes its own skills.</h2>
+						<p class="lead">Tested, nested, inherited by offspring and shared between neighbors, generation after generation.</p>
+					</header>
+					<Visual name="skill-loop" tall class="panel-v wide" />
+					<p class="more"><a href={url('docs/concepts/skill-libraries/')}>Skill libraries →</a></p>
+				</div>
+			</section>
+
+			<section class="sec alt" id="finetune">
+				<div class="wrap">
+					<header class="sec-head">
+						<p class="kicker">04 · Fine-tuning</p>
+						<h2>From decisions to your own model.</h2>
+					</header>
+					<Visual name="finetune" tall class="panel-v wide" />
+					<p class="more"><a href={url('docs/concepts/finetune/')}>Fine-tuning →</a></p>
+				</div>
+			</section>
+
+			<section class="sec" id="environment">
+				<div class="wrap">
+					<header class="sec-head">
+						<p class="kicker">05 · Environment</p>
+						<h2>Different worlds, different skills.</h2>
+					</header>
+					<div class="env-grid">
+						<Visual name="environment" class="panel-v" />
+						<figure class="clip-fig">
+							<Clip name="evolution" alt="The same swarm evolving on a fixed and on a moving food field" width={960} height={712} />
+							<figcaption>Fixed food (left) and food that moves every 60 s (right)</figcaption>
+						</figure>
+					</div>
+				</div>
+			</section>
+
+			<section class="platform" aria-label="Also inside">
+				<div class="wrap">
+					<ul class="strip">
+						{
+							platform.map((p) => (
+								<li>
+									<a href={url(p.href)}>
+										<Visual name={`icons/${p.icon}`} class="ico" />
+										<span>{p.label}</span>
+									</a>
+								</li>
+							))
+						}
+					</ul>
 				</div>
 			</section>
 
 			<section class="examples" id="examples">
+
 				<div class="wrap">
 					<h2>Examples</h2>
 					<p class="sub">Every example runs from one script and comes with its results.</p>
@@ -336,8 +295,10 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 				setTimeout(() => (btn.textContent = 'Copy'), 1600);
 			});
 		</script>
+		<script is:inline type="module" src={url('visuals/swarm.js')}></script>
 	</body>
 </html>
+
 
 <style is:global>
 	:root {
@@ -351,6 +312,8 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		--accent-ink: #04211d;
 		--warm: #fb923c;
 		--shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+		--s1: #0fa596;
+		--s2: #ea6a12;
 		color-scheme: dark;
 	}
 	:root[data-theme='light'] {
@@ -364,6 +327,8 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		--accent-ink: #ffffff;
 		--warm: #c2410c;
 		--shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+		--s1: #0d9488;
+		--s2: #c2410c;
 		color-scheme: light;
 	}
 	* {
@@ -469,15 +434,41 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 
 	/* hero */
 	.hero {
-		padding: 88px 0 56px;
+		position: relative;
+		overflow: hidden;
+		min-height: min(86vh, 760px);
+		display: grid;
+		align-items: center;
+		padding: 72px 0 64px;
 		text-align: center;
-		background: radial-gradient(1100px 480px at 50% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+		isolation: isolate;
+	}
+	.swarm {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: -2;
+		pointer-events: none;
+	}
+	.hero-veil {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		background:
+			radial-gradient(ellipse 46% 52% at 50% 50%, color-mix(in srgb, var(--bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg) 40%, transparent) 62%, transparent 100%),
+			linear-gradient(to bottom, transparent 70%, var(--bg));
+	}
+	.hero-in {
+		position: relative;
 	}
 	.eyebrow {
 		display: inline-block;
 		font-size: 13px;
 		color: var(--muted);
 		border: 1px solid var(--line);
+		background: color-mix(in srgb, var(--bg) 70%, transparent);
 		padding: 4px 12px;
 		border-radius: 999px;
 		margin: 0 0 22px;
@@ -527,83 +518,41 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 	.btn.ghost:hover {
 		border-color: var(--muted);
 	}
-	.hero-clips {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 16px;
-		margin-top: 56px;
-	}
-	.hero-clip {
-		margin: 0;
-	}
-	.hero-clip .clip {
-		box-shadow: var(--shadow);
-		border: 1px solid var(--line);
-		aspect-ratio: 16 / 9;
-		object-fit: cover;
-	}
-	.hero-clip figcaption {
-		font-size: 14px;
+	.proof {
+		list-style: none;
+		padding: 0;
+		margin: 40px 0 0;
+		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 10px 28px;
 		color: var(--muted);
-		margin-top: 10px;
+		font-size: 15px;
 	}
-
-	/* stats */
-	.stats {
-		border-top: 1px solid var(--line);
-		border-bottom: 1px solid var(--line);
-		background: var(--bg2);
-		padding: 44px 0 30px;
-	}
-	.stats-in {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		text-align: center;
-	}
-	.stat + .stat {
-		border-left: 1px solid var(--line);
-	}
-	.num {
-		display: block;
-		font-size: clamp(40px, 7vw, 76px);
+	.proof b {
+		font-size: 26px;
 		font-weight: 800;
-		letter-spacing: -0.04em;
-		line-height: 1;
+		letter-spacing: -0.03em;
+		margin-right: 6px;
 		background: linear-gradient(120deg, var(--accent), var(--warm));
 		-webkit-background-clip: text;
 		background-clip: text;
 		color: transparent;
 	}
-	.lbl {
-		display: block;
-		margin-top: 8px;
-		color: var(--muted);
-		font-size: 15px;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-	}
-	.stats-note {
-		text-align: center;
-		color: var(--muted);
-		font-size: 14px;
-		margin: 26px auto 0;
-	}
 
-	/* pillars */
-	.pillar {
+	/* sections */
+	.sec {
 		padding: 96px 0;
 	}
-	.pillar.alt {
+	.sec.alt {
 		background: var(--bg2);
+		border-top: 1px solid var(--line);
+		border-bottom: 1px solid var(--line);
 	}
-	.pillar-in {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-		gap: 56px;
-		align-items: center;
-	}
-	.pillar-in.reverse .text {
-		order: 2;
+	.sec-head {
+		text-align: center;
+		max-width: 760px;
+		margin: 0 auto 44px;
 	}
 	.kicker {
 		color: var(--accent);
@@ -612,240 +561,133 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		letter-spacing: 0.04em;
 		margin: 0 0 12px;
 	}
-	.pillar h2,
+	.sec h2,
 	.examples h2,
 	.open h2 {
 		font-size: clamp(26px, 3.2vw, 38px);
 		font-weight: 750;
 	}
-	.pillar p {
+	.lead {
 		color: var(--muted);
-		font-size: 17px;
-	}
-	.text.narrow {
-		max-width: 760px;
-	}
-	.media .clip {
-		border: 1px solid var(--line);
-		box-shadow: var(--shadow);
-	}
-	.facts {
-		list-style: none;
-		padding: 0;
-		margin: 22px 0 0;
-		display: grid;
-		gap: 10px;
-	}
-	.facts li {
-		padding-left: 18px;
-		position: relative;
-	}
-	.facts li::before {
-		content: '';
-		position: absolute;
-		left: 0;
-		top: 0.62em;
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: var(--accent);
-	}
-	.facts b {
-		color: var(--text);
-	}
-	.grow {
-		margin-top: 40px;
-		display: grid;
-		grid-template-columns: 1.45fr 1fr 1fr;
-		gap: 16px;
-	}
-	.panel {
-		background: var(--card);
-		border: 1px solid var(--line);
-		border-radius: 12px;
-		padding: 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 14px;
-		position: relative;
-		min-width: 0;
-	}
-	.panel:not(:last-child)::after {
-		content: '→';
-		position: absolute;
-		right: -13px;
-		top: 50%;
-		transform: translateY(-50%);
-		color: var(--accent);
-		font-weight: 700;
-		z-index: 1;
-	}
-	.ph {
-		margin: 0;
-		font-weight: 700;
-		font-size: 16px;
-	}
-	.step {
-		font-size: 12px;
-		color: var(--accent);
-		font-weight: 700;
-		margin-right: 6px;
-	}
-	.pc {
-		margin: auto 0 0;
-		color: var(--muted);
-		font-size: 14px;
-		line-height: 1.45;
-	}
-	.c {
-		display: inline-block;
-		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-		font-size: 11.5px;
-		padding: 2px 6px;
-		border-radius: 6px;
-		border: 1px solid var(--line);
-		color: var(--muted);
-		white-space: nowrap;
-	}
-	.log {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-	}
-	.row {
-		display: flex;
-		flex-wrap: nowrap;
-		align-items: center;
-		gap: 4px;
-	}
-	.row i {
-		font-style: normal;
-		font-size: 12px;
-		color: var(--muted);
-		width: 58px;
-	}
-	.seq {
-		display: inline-flex;
-		gap: 4px;
-		padding: 3px;
-		border-radius: 8px;
-		background: color-mix(in srgb, var(--accent) 14%, transparent);
-		outline: 1px solid var(--accent);
-	}
-	.seq .c,
-	.skill .c {
-		color: var(--text);
-	}
-	.skill {
-		border: 1.5px solid var(--accent);
-		border-radius: 10px;
-		padding: 10px;
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-	}
-	.skill b {
-		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-		font-size: 12.5px;
-		color: var(--accent);
-	}
-	.inner {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px;
-	}
-	.c.nest {
-		border: 1.5px solid var(--accent);
-		white-space: normal;
-	}
-	.skill.big {
-		border-color: var(--warm);
-	}
-	.skill.big b {
-		color: var(--warm);
-		font-family: inherit;
-		font-size: 13px;
-	}
-	.verdict {
-		margin: 0;
-		font-size: 13px;
-		color: var(--text);
-	}
-	.retired {
-		font-size: 13px;
-		color: var(--muted);
-	}
-	.retired .c {
-		text-decoration: line-through;
-		opacity: 0.6;
-	}
-	.flow {
-		margin: 18px 0 0;
-		color: var(--muted);
-		font-size: 14px;
+		font-size: 18px;
+		margin: 14px 0 0;
 	}
 	.more {
-		margin-top: 22px;
+		text-align: center;
+		margin: 26px 0 0;
 	}
 	.more a {
 		color: var(--accent);
 		text-decoration: none;
 		font-weight: 600;
 	}
-	.mini {
-		margin-top: 22px;
-		border-collapse: collapse;
+	.visual svg {
+		display: block;
 		width: 100%;
-		font-size: 15px;
+		height: auto;
 	}
-	.mini th,
-	.mini td {
-		text-align: left;
-		padding: 8px 10px;
-		border-bottom: 1px solid var(--line);
-	}
-	.mini th {
-		color: var(--muted);
-		font-weight: 600;
-	}
-	.pillar p.skills {
-		margin-top: 18px;
-		font-size: 15px;
-	}
-	.skills span {
-		display: inline-block;
-		padding: 3px 10px;
-		border-radius: 999px;
+	.panel-v {
+		background: var(--card);
 		border: 1px solid var(--line);
-		color: var(--text);
-		font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
-		font-size: 13px;
+		border-radius: 16px;
+		padding: clamp(14px, 2.4vw, 28px);
+		box-shadow: var(--shadow);
+		display: grid;
+		align-items: center;
+		min-width: 0;
 	}
-	.mini td:not(:first-child) {
-		font-variant-numeric: tabular-nums;
+	.panel-v.wide {
+		max-width: 880px;
+		margin: 0 auto;
+	}
+	.scale-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+		gap: 18px;
+	}
+	.clips,
+	.env-grid {
+		display: grid;
+		gap: 18px;
+		margin-top: 18px;
+	}
+	.clips {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.env-grid {
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+		align-items: center;
+		margin-top: 0;
+	}
+	.clip-fig {
+		margin: 0;
+	}
+	.clip-fig .clip {
+		border: 1px solid var(--line);
+		box-shadow: var(--shadow);
+	}
+	.clips .clip {
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+	}
+	.clip-fig figcaption {
+		font-size: 14px;
+		color: var(--muted);
+		margin-top: 10px;
 	}
 
-	/* developers */
-	.devs {
-		padding: 44px 0;
+	/* platform strip */
+	.platform {
+		padding: 36px 0;
 		border-top: 1px solid var(--line);
 		border-bottom: 1px solid var(--line);
+		background: var(--bg2);
 	}
-	.chips {
+	.strip {
 		list-style: none;
 		padding: 0;
 		margin: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px;
+		display: grid;
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+		gap: 8px;
 	}
-	.chips li {
-		border: 1px solid var(--line);
-		background: var(--bg2);
-		border-radius: 999px;
-		padding: 6px 14px;
-		font-size: 14px;
+	.strip a {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		padding: 12px 6px;
+		border-radius: 12px;
+		text-decoration: none;
 		color: var(--muted);
+		font-size: 14px;
+		text-align: center;
+		line-height: 1.3;
+	}
+	.strip a:hover {
+		color: var(--text);
+		background: var(--card);
+	}
+	.v-tall {
+		display: none;
+	}
+	@media (max-width: 640px) {
+		.v-wide {
+			display: none;
+		}
+		.v-tall {
+			display: block;
+			max-width: 420px;
+			margin: 0 auto;
+		}
+	}
+	.ico {
+		color: var(--accent);
+	}
+	.ico svg {
+		width: 28px;
+		height: 28px;
+		display: block;
 	}
 
 	/* examples */
@@ -994,39 +836,34 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 
 	/* responsive */
 	@media (max-width: 960px) {
-		.grow {
-			grid-template-columns: minmax(0, 1fr);
+		.scale-grid {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		}
-		.panel:not(:last-child)::after {
-			content: '↓';
-			right: auto;
-			left: 50%;
-			top: auto;
-			bottom: -15px;
-			transform: translateX(-50%);
+		.scale-grid > :first-child {
+			grid-column: 1 / -1;
 		}
-	}
-	@media (max-width: 860px) {
-		.pillar-in,
+		.env-grid,
 		.open-in {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 32px;
 		}
-		.pillar-in.reverse .text {
-			order: 0;
+		.strip {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
-		.hero-clips {
+	}
+	@media (max-width: 760px) {
+		.clips {
 			display: flex;
 			overflow-x: auto;
 			scroll-snap-type: x mandatory;
 			gap: 12px;
 			padding-bottom: 8px;
 		}
-		.hero-clip {
+		.clips .clip-fig {
 			flex: 0 0 86%;
 			scroll-snap-align: center;
 		}
-		.pillar,
+		.sec,
 		.examples {
 			padding: 64px 0;
 		}
@@ -1039,13 +876,14 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 			gap: 14px;
 		}
 		.hero {
-			padding-top: 56px;
+			min-height: 0;
+			padding: 56px 0 48px;
 		}
-		.lbl {
-			font-size: 12px;
+		.strip {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
-		.row {
-			flex-wrap: wrap;
+		.lead {
+			font-size: 16px;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

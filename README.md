@@ -18,6 +18,8 @@ npm run preview
 - `src/lib/examples.ts`: the example cards on the landing page.
 - `public/media/`: clips (WebM and MP4 converted from the GIFs, poster frames, the original GIFs as fallback).
 - `src/assets/figures/`: figures from the examples, optimized at build time.
+- `src/visuals/`: the landing page's diagrams as standalone SVGs (light and dark), also served at `/visuals/<name>.svg`. `node scripts/visuals.mjs` regenerates them.
+- `public/visuals/`: the swarm backdrop (`swarm.js`, and `swarm.html` full screen with `?theme=`, `?title=`, `?sub=`), and PNG exports of every visual in `png/`.
 
 ## Media
 
