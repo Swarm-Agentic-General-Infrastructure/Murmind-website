@@ -22,6 +22,13 @@ const clips = [
 	{ name: 'warehouse', alt: 'Warehouse', caption: 'News of a blocked aisle passes from robot to robot' },
 ];
 
+const lineup = [
+	{ file: 'dog', label: 'Quadruped', alt: 'A quadruped robot walking' },
+	{ file: 'humanoid', label: 'Humanoid', alt: 'A humanoid robot walking' },
+	{ file: 'amr', label: 'AMR', alt: 'A wheeled mobile robot' },
+	{ file: 'arm_amr', label: 'Mobile manipulator', alt: 'A mobile robot with an arm' },
+];
+
 const platform = [
 	{ icon: 'sensors', label: 'GPU sensors', href: 'docs/concepts/sensors/' },
 	{ icon: 'scenario', label: 'Scenario files', href: 'docs/concepts/scenarios/' },
@@ -95,6 +102,19 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 						<li><b>5.7x</b> real time</li>
 						<li><b>1</b> GPU</li>
 					</ul>
+				</div>
+			</section>
+
+			<section class="lineup" aria-label="Robots">
+				<div class="wrap lineup-in">
+					{
+						lineup.map((r) => (
+							<figure>
+								<img src={url(`visuals/renders/robots/${r.file}.webp`)} alt={r.alt} loading="lazy" decoding="async" />
+								<figcaption>{r.label}</figcaption>
+							</figure>
+						))
+					}
 				</div>
 			</section>
 
@@ -302,9 +322,9 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 
 <style is:global>
 	:root {
-		--bg: #0a0d12;
-		--bg2: #10151c;
-		--card: #131922;
+		--bg: #0a0e14;
+		--bg2: #0e141c;
+		--card: #0f141b;
 		--line: #222b37;
 		--text: #e8edf3;
 		--muted: #93a0b2;
@@ -372,7 +392,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		display: block;
 		width: 100%;
 		height: auto;
-		border-radius: 12px;
+		border-radius: 3px;
 		background: #000;
 	}
 
@@ -417,7 +437,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		border: 1px solid var(--line);
 		background: transparent;
 		color: var(--muted);
-		border-radius: 8px;
+		border-radius: 3px;
 		width: 34px;
 		height: 34px;
 		display: grid;
@@ -436,6 +456,11 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 	.hero {
 		position: relative;
 		overflow: hidden;
+		background-image:
+			linear-gradient(color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px),
+			linear-gradient(90deg, color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px);
+		background-size: 48px 48px;
+		background-position: center center;
 		min-height: min(86vh, 760px);
 		display: grid;
 		align-items: center;
@@ -470,7 +495,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		border: 1px solid var(--line);
 		background: color-mix(in srgb, var(--bg) 70%, transparent);
 		padding: 4px 12px;
-		border-radius: 999px;
+		border-radius: 2px;
 		margin: 0 0 22px;
 	}
 	.hero h1 {
@@ -498,7 +523,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		align-items: center;
 		gap: 8px;
 		padding: 11px 20px;
-		border-radius: 10px;
+		border-radius: 3px;
 		font-weight: 600;
 		text-decoration: none;
 		font-size: 15px;
@@ -534,10 +559,8 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		font-weight: 800;
 		letter-spacing: -0.03em;
 		margin-right: 6px;
-		background: linear-gradient(120deg, var(--accent), var(--warm));
-		-webkit-background-clip: text;
-		background-clip: text;
-		color: transparent;
+		font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+		color: var(--accent);
 	}
 
 	/* sections */
@@ -556,9 +579,11 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 	}
 	.kicker {
 		color: var(--accent);
+		font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+		text-transform: uppercase;
 		font-weight: 600;
-		font-size: 14px;
-		letter-spacing: 0.04em;
+		font-size: 13px;
+		letter-spacing: 0.08em;
 		margin: 0 0 12px;
 	}
 	.sec h2,
@@ -587,14 +612,34 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		height: auto;
 	}
 	.panel-v {
-		background: var(--card);
+		position: relative;
+		background-color: var(--card);
+		background-image:
+			linear-gradient(color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px),
+			linear-gradient(90deg, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px);
+		background-size: 24px 24px;
 		border: 1px solid var(--line);
-		border-radius: 16px;
+		border-radius: 3px;
 		padding: clamp(14px, 2.4vw, 28px);
-		box-shadow: var(--shadow);
 		display: grid;
 		align-items: center;
 		min-width: 0;
+	}
+	.panel-v::before {
+		content: '';
+		position: absolute;
+		inset: -1px;
+		pointer-events: none;
+		background:
+			linear-gradient(var(--accent), var(--accent)) top left / 14px 2px,
+			linear-gradient(var(--accent), var(--accent)) top left / 2px 14px,
+			linear-gradient(var(--accent), var(--accent)) top right / 14px 2px,
+			linear-gradient(var(--accent), var(--accent)) top right / 2px 14px,
+			linear-gradient(var(--accent), var(--accent)) bottom left / 14px 2px,
+			linear-gradient(var(--accent), var(--accent)) bottom left / 2px 14px,
+			linear-gradient(var(--accent), var(--accent)) bottom right / 14px 2px,
+			linear-gradient(var(--accent), var(--accent)) bottom right / 2px 14px;
+		background-repeat: no-repeat;
 	}
 	.panel-v.wide {
 		max-width: 880px;
@@ -636,6 +681,37 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		margin-top: 10px;
 	}
 
+	/* robot lineup */
+	.lineup {
+		border-top: 1px solid var(--line);
+		border-bottom: 1px solid var(--line);
+		background: var(--bg2);
+		padding: 28px 0 22px;
+	}
+	.lineup-in {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 16px;
+		align-items: end;
+	}
+	.lineup figure {
+		margin: 0;
+		text-align: center;
+	}
+	.lineup img {
+		display: block;
+		width: 100%;
+		height: 170px;
+		object-fit: contain;
+	}
+	.lineup figcaption {
+		margin-top: 10px;
+		font: 600 12px 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
 	/* platform strip */
 	.platform {
 		padding: 36px 0;
@@ -657,7 +733,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		align-items: center;
 		gap: 10px;
 		padding: 12px 6px;
-		border-radius: 12px;
+		border-radius: 3px;
 		text-decoration: none;
 		color: var(--muted);
 		font-size: 14px;
@@ -709,7 +785,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		text-decoration: none;
 		background: var(--card);
 		border: 1px solid var(--line);
-		border-radius: 14px;
+		border-radius: 3px;
 		overflow: hidden;
 		transition: transform 0.15s ease, border-color 0.15s ease;
 	}
@@ -783,7 +859,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		position: relative;
 		margin-top: 18px;
 		border: 1px solid var(--line);
-		border-radius: 12px;
+		border-radius: 3px;
 		background: var(--card);
 	}
 	.bib pre {
@@ -800,7 +876,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		border: 1px solid var(--line);
 		background: var(--bg2);
 		color: var(--muted);
-		border-radius: 8px;
+		border-radius: 3px;
 		padding: 4px 10px;
 		font-size: 12px;
 		cursor: pointer;
@@ -881,6 +957,12 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		}
 		.strip {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.lineup-in {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.lineup img {
+			height: 120px;
 		}
 		.lead {
 			font-size: 16px;

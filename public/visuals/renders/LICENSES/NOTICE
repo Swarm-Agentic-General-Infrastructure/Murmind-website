@@ -1,0 +1,8 @@
+The robot images in this folder are renders of open-source robot models.
+
+Quadruped (renders/*/dog*):        LICENSE.unitree_go2 (BSD 3-Clause)
+Humanoid (renders/*/humanoid*):    LICENSE.unitree_g1 (BSD 3-Clause)
+AMR and mobile manipulator
+(renders/*/amr*, renders/*/arm_amr*): LICENSE.stanford_tidybot (MIT)
+
+Lettering and badges on the models were removed for the renders.

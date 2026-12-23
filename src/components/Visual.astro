@@ -1,9 +1,11 @@
 ---
 /**
  * Inlines one of the reusable SVGs in src/visuals, so it takes the page's theme colors. The same
- * files are served on their own at /visuals/<name>.svg. With `tall`, the portrait version
+ * files are served on their own at /visuals/<name>.svg, next to the robot renders they use. With `tall`, the portrait version
  * (<name>-tall.svg) replaces the wide one on narrow screens.
  */
+import { url } from '../lib/url';
+
 interface Props {
 	name: string; // file stem in src/visuals, e.g. 'scale' or 'icons/sensors'
 	tall?: boolean;
@@ -14,7 +16,8 @@ const { name, tall = false, class: cls = '' } = Astro.props;
 const get = (n: string) => {
 	const svg = files[`../visuals/${n}.svg`];
 	if (!svg) throw new Error(`no visual named ${n}`);
-	return svg;
+	// Robot renders are referenced next to the served SVGs; inline, they need the site path.
+	return svg.replaceAll('href="renders/', `href="${url('visuals/renders/')}`);
 };
 ---
 
