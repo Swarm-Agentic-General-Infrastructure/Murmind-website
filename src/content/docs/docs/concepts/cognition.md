@@ -17,7 +17,9 @@ The cognitive layer (`murmind.cognition.Cognition`) wakes agents on events, asks
 
 ## Events
 
-An agent wakes on `MESSAGE`, `SKILL_FAILED`, `SKILL_DONE`, `TIMEOUT`, `NEIGHBORS` (the neighbor count jumped), `INVALID` (the previous answer failed validation; the error is in the observation), `HEARTBEAT` (the longest allowed gap between decisions) and `START`.
+An agent wakes on `SAFETY`, `MESSAGE`, `SKILL_FAILED`, `SKILL_DONE`, `TIMEOUT`, `NEIGHBORS` (the neighbor count jumped), `INVALID` (the previous answer failed validation; the error is in the observation), `HEARTBEAT` (the longest allowed gap between decisions), `START` (the first wake, a newborn's wake or a switch of controller), `SENSED` (raised by an event source) and `READ` (the agent asked to read a playbook).
+
+More wake sources plug in with `cog.add_event_source(fn, kind)`, where `fn(now)` returns `[(agents, info), ...]`, for example `Regions.event_source` for an object delivered or a region entered. `murmind.agents.event_kind(name, priority)` defines a new kind of event, and `cog.raise_event(agents, kind, info)` wakes agents with it.
 
 `CognitionConfig` sets the behavior:
 
@@ -46,6 +48,16 @@ cog = Cognition(world, [(rule_ids, rules), (model_ids, ctrl)], CognitionConfig(h
                 max_speed=0.6, skill_defaults={"flock": {"speed": 0.5}})
 world.step(50_000)     # Cognition is an observer of the world
 ```
+
+## What a model is offered
+
+`Cognition(..., offer=fn)` picks the skills offered per decision, `fn(agent, obs, event) -> names`: a `SceneRetriever` over a [skill library](../skill-learning/), or `libs.offer` of per-agent [skill libraries](../skill-libraries/). The schema, tools and validation follow that list. Playbooks among the offered names reach the model through the observation. With `transfer=SkillTransfer(...)` skills also pass between neighbors over the channel.
+
+`sensors={name: fn}` adds sensor readings to observations, for example `{"lidar": lidar.describe}`. An on-demand [image camera](../sensors/) renders the woken robots in one batch before their observations are built.
+
+## Births and deaths
+
+A dead agent is not woken and sends nothing, and an answer still in flight for it is dropped. A slot brought to life by `world.spawn` starts with a fresh mind (memory, plans, inbox and pending answer cleared) and wakes with `START`. What a newborn inherits, such as a skill library, is set by whoever spawned it.
 
 ## Locality
 

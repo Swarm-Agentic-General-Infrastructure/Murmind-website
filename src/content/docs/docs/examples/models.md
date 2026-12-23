@@ -54,6 +54,20 @@ register_backend("transformers", TransformersBackend)
 
 For a one-off, `FunctionBackend(lambda request: my_client.chat(request.prompt))` is enough. A backend that batches itself (like the mock) implements `submit`, `poll`, `drain`, `busy` and `close` directly.
 
+## Fast mode: not paced to wall time
+
+By default an answer that took L seconds of wall time lands L x `time_scale` simulated seconds after the request, so a run with a real server is paced to wall time. With a latency model the run is not paced: the answer lands after the latency the model declares, and the simulation waits until that answer has arrived before it passes its landing time.
+
+```python
+from murmind.inference import FixedLatency, RecordedLatency, RemoteGateway, TokenLatency
+
+backend = RemoteGateway(urls, "Qwen/Qwen3-8B", latency=FixedLatency(2.0))         # every answer: 2 s
+backend = RemoteGateway(urls, "Qwen/Qwen3-8B", latency=TokenLatency(0.3, 0.02))   # 0.3 s + 0.02 s per output token
+backend = RemoteGateway(urls, "Qwen/Qwen3-8B", latency=RecordedLatency.from_log("decisions.jsonl", seed=1))
+```
+
+`RecordedLatency` draws from the latencies of an earlier decision log, one per request in submission order, with its own seed. A run in fast mode depends on its seed and on the model's answers (temperature 0), not on how fast the servers are; the simulation runs as fast as the servers answer. `backend.timing` describes the mode (`{"mode": "fast", "latency": {...}}` or `{"mode": "paced", ...}`), and decision records carry it as `timing`. `latency_model("fixed:2")` builds one from a short text. `FunctionBackend` takes the same `latency` argument.
+
 ## Switching models while the world runs
 
 ```python

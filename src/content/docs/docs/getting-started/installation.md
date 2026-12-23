@@ -6,7 +6,7 @@ description: Install Murmind from source, with the optional extras you need.
 ## Requirements
 
 - Python 3.10 or newer.
-- An NVIDIA GPU with CUDA for full speed. Murmind is built on [NVIDIA Warp](https://github.com/NVIDIA/warp), and several examples also run on the CPU with `--device cpu`.
+- An NVIDIA GPU with CUDA for full speed. Murmind is built on [NVIDIA Warp](https://github.com/NVIDIA/warp) and also runs on the CPU: `device="cpu"` in `WorldConfig`, `--set world.device=cpu` for scenario files, `--device cpu` for the example scripts.
 
 The core depends only on `warp-lang` and `numpy`.
 
@@ -29,14 +29,24 @@ Install what you need, for example `pip install -e ".[yaml,viz]"`.
 | `rerun` | `rerun-sdk` | Export of recordings to Rerun `.rrd` files |
 | `usd` | `usd-core` | Export of recordings to OpenUSD |
 | `rl` | `torch` | Zero-copy tensors in `murmind.rl` (numpy otherwise) |
+| `test` | `pytest`, `pillow`, `pyyaml` | The test suite |
 
 ## Check the install
 
 The package installs one command, `murmind`, which is the same as `python -m murmind`:
 
 ```bash
-murmind list      # registered skills, sensors, fields, backends, scenes, metrics, plugins
+murmind list      # everything registered, by kind, and the plugins
 murmind schema    # the scenario file reference
+```
+
+## Run the tests
+
+```bash
+pip install -e ".[test]"
+pytest              # fast tests on the CPU
+pytest -m slow      # checkpoint round trips and reproducibility of the examples
+pytest -m gpu       # tests that need CUDA
 ```
 
 Next: the [quickstart](../quickstart/).

@@ -37,6 +37,20 @@ life.stats()                  # traits of the living
 - `reproduce(parent_params, parent_energy, rng) -> (child_params, child_energy, parent_energy)` decides the offspring's traits and how energy is split. The default copies the parent's traits with Gaussian mutation and halves the energy.
 - An agent reproduces from its own energy, at its own position. Each birth is logged, so lineages can be rebuilt.
 
-For evolution by generations instead, use `world.agent_state()` after a run and `world.spawn()` to start the next one.
+## Your own rules
+
+`Lifecycle` takes the rules as arguments. The traits are the parameters a skill declares, as many as it has (`Genome.for_skill`). Who may reproduce is a function of the world (`ready`), by default the agent's own energy; `at_least("delivered", 5)` uses any per-agent attribute. The child's skill is the lifecycle's `skill`, the parent's own (`offspring_skill="inherit"`) or what a function picks, and a population that runs several skills has one genome per skill.
+
+```python
+from murmind.evolution import Genome, Lifecycle, at_least
+
+genomes = {"graze": Genome.for_skill("graze", sigma_scale=0.05), "scout": Genome.for_skill("scout", sigma_scale=0.05)}
+life = Lifecycle(world, genomes, skill="graze", ready=at_least("delivered", 5), offspring_skill="inherit")
+life.on_birth.append(reset_delivered)  # fn(children, parents), e.g. the parent pays for its offspring
+```
+
+In a scenario file the same keys are `lifecycle.genomes`, `lifecycle.ready` and `lifecycle.offspring_skill`. With per-agent [skill libraries](../skill-libraries/), `libs.attach(life)` passes the parent's library to the child at each birth.
+
+For evolution by generations instead, use `world.agent_state()` after a run and `world.spawn()` to start the next one, or `generations` in a scenario file.
 
 See the [evolution example](../../examples/evolution/).

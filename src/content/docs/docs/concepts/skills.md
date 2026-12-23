@@ -78,6 +78,10 @@ skillkit.composite("go_then_flock", [
 - A step may itself be a composite, up to 8 levels. Its timeout covers its whole sequence. A composite may not reach itself. Steps refer to skills by name, so a new version of a sub-skill is used by every composite that calls it. `skillkit.dependents(name)` lists the composites that use a skill.
 - `skillkit.save_library(path)` and `skillkit.load_library(path)` store and load presets, composites and playbooks as JSON lines, sub-composites first. [Skill learning](../skill-learning/) uses the same format.
 
+## Learned skills
+
+A policy trained with reinforcement learning is registered with `murmind.learned.learned_skill` as a skill with declared parameters, a tool description and its own GPU kernel. See [learned skills](../learned-skills/).
+
 ## Playbooks
 
 A playbook is guidance for model controllers, in the form of [Agent Skills](https://agentskills.io): a name, a description of when to use it, and instructions in plain language on how to use the registered skills and messaging. It adds no motion primitive and is not a tool.

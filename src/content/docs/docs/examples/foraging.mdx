@@ -27,6 +27,12 @@ python examples/foraging/foraging.py --controllers model --n 100 --seconds 300
 python examples/foraging/foraging.py --set comm_range=10 heavy_fraction=0.2 carriers=2 --record foraging.mrec
 ```
 
+The same task as a scenario file (`examples/scenarios/foraging.yaml`: seeds, nest, sensors and metrics declared, the controllers of `rules.py` in a hook):
+
+```bash
+murmind run examples/scenarios/foraging.yaml --set vars.controller=fidelity vars.distribution=clustered --out runs/foraging
+```
+
 The same task from the benchmark runner:
 
 ```bash
@@ -50,3 +56,5 @@ The runs in the clip and one more with random walkers, 100 robots and 400 seeds 
 | random | clustered | 154 | not reached | 11% | 0 |
 
 On clustered seeds, recruitment by radio brings home 1.7 times as many seeds as random walking.
+
+With a skill library on every robot, inherited and passed between neighbors, the same task becomes the [skill evolution example](../skill-evolution/).

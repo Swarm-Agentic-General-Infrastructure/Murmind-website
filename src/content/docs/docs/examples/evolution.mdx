@@ -42,3 +42,17 @@ Speed: one run is about 8x real time on one A100 40GB (2,000 to 3,000 agents wit
 ![Evolved traits and groups over time](../../../../assets/figures/evolution.png)
 
 The [skill learning example](../skill-learning/) turns such evolved traits into named presets and tests them.
+
+## Your own rules
+
+`murmind.evolution.Lifecycle` takes the rules as arguments. The traits are the parameters a skill declares, as many as it has (`Genome.for_skill`). Who may reproduce is a function of the world (`ready`), by default the agent's own energy; `at_least("delivered", 5)` uses any per-agent attribute. The child's skill is the lifecycle's `skill`, the parent's own (`offspring_skill="inherit"`) or what a function picks, and a population that runs several skills has one genome per skill.
+
+```python
+from murmind.evolution import Genome, Lifecycle, at_least
+
+genomes = {"graze": Genome.for_skill("graze", sigma_scale=0.05), "scout": Genome.for_skill("scout", sigma_scale=0.05)}
+life = Lifecycle(world, genomes, skill="graze", ready=at_least("delivered", 5), offspring_skill="inherit")
+life.on_birth.append(reset_delivered)  # fn(children, parents), e.g. the parent pays for its offspring
+```
+
+In a scenario file the same keys are `lifecycle.genomes`, `lifecycle.ready` and `lifecycle.offspring_skill` (see [scenarios](../scenarios/)).

@@ -67,10 +67,16 @@ export const examples: Example[] = [
 		text: 'Robots leave a central nest, find seeds and carry them home, recruiting others by radio.',
 	},
 	{
+		title: 'Skill libraries that evolve',
+		slug: 'skill-evolution',
+		code: 'libs = SkillLibraries(n, base=BASE)\ntr = SkillTransfer(libs, triggers=[ModelShares()])\ncog = Cognition(world, ctrls, offer=libs.offer,\n                transfer=tr)\nlibs.next_generation(deliveries)',
+		text: 'Every forager carries its own skill library, inherited, varied, selected and passed to neighbors.',
+	},
+	{
 		title: 'Sensors',
 		slug: 'sensors',
 		image: sensors,
-		text: 'Lidar, semantic camera, touch, odometry and a range-and-bearing radio on the GPU.',
+		text: 'Lidar, semantic camera, touch, odometry, a range-and-bearing radio and images for vision-language models on the GPU.',
 	},
 	{
 		title: 'A skill of your own',

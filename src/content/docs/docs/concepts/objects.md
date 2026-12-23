@@ -1,6 +1,6 @@
 ---
 title: Objects and manipulation
-description: Passive bodies that agents push, grasp and carry, alone or together.
+description: Passive bodies that agents push, grasp and carry, alone or together, and regions that count deliveries.
 ---
 
 Objects are a second kind of body next to the agents: discs or oriented boxes with their own mass, ground friction and type, stored per object on the GPU. They are added and removed during a run.
@@ -37,4 +37,21 @@ The skills are registered when the world gets its first objects, so models are o
 
 Models see objects as local handles such as `object:0`, from what their sensors report (`ObjectSensor.describe` through `Cognition(sensors=...)`). The lidar and the semantic camera also see objects.
 
-See the [collective transport example](../../examples/transport/).
+## Regions
+
+`murmind.regions.Regions` marks named areas of the arena on the GPU: discs, boxes, polygons (several rings, inner rings are holes) or a shape registered under the kind `region_shape`. It tracks which agents are in which region and raises events when an agent enters or leaves one. A region with `deliver` takes the objects whose center comes inside it: `"count"` counts each once, `"remove"` also removes it, as when a robot drops a seed in the nest. Each delivery is logged and credited to the agents that held the object.
+
+```python
+from murmind.regions import Region, Regions
+
+regions = world.use(Regions([Region("nest", center=(0, 0), radius=3.0, deliver="remove", released=True),
+                             Region("field", polygon=[(5, 5), (20, 5), (20, 15), (5, 15)])]))
+world.step(...)
+regions.delivered("nest")             # objects delivered so far
+regions.agents_in("field")            # ids of the agents inside now
+cog.add_event_source(regions.event_source())   # wake model agents on deliveries and region changes
+```
+
+New object geometries are registered as an `ObjectShape` under the kind `object_shape` and used with `world.add_objects(shape=name)`. In a scenario file, objects and regions are the `objects` and `regions` keys ([scenarios](../scenarios/)).
+
+See the [collective transport](../../examples/transport/) and [foraging](../../examples/foraging/) examples.
