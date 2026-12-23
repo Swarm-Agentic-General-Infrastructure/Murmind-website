@@ -20,6 +20,12 @@ python examples/flocking/flocking.py --n 10000 --seconds 300 --out flocking.json
 
 Useful flags: `--density` (agents per m², default 0.25), `--hetero` (mixed sensing ranges and speeds), `--record run.mrec` (record for replay), `--device cpu`.
 
+As scenario files, with the same recordings as the script: `examples/scenarios/flocking.yaml`, and `examples/scenarios/flocking_hetero.yaml` for `--hetero`, where each agent draws its type and its own size, mass and speed.
+
+```bash
+murmind run examples/scenarios/flocking_hetero.yaml --set vars.n=2000 --out runs/flocking_hetero
+```
+
 ## What you get
 
 | Metric | Value at 300 s |

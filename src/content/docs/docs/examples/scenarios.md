@@ -53,11 +53,15 @@ result = sc.run(out="runs/flocking")
 ## Rules
 
 - Unknown keys and names are errors, with a suggestion (`unknown key 'durtion'; did you mean 'duration'?`). Options of plugins are checked against their signatures.
-- `"${expr}"` is an arithmetic expression over `vars`, `seed`, `pi`, `sqrt`, `min`, `max`, `radians`, ...
+- `"${expr}"` is an arithmetic expression over `vars`, `seed`, `pi`, `sqrt`, `min`, `max`, `radians`, ... It may build lists with comprehensions, slices, `range`, `len` and `sum`, e.g. a row of racks: `"${[[x - 0.6, 5.0, x + 0.6, 30.0] for x in rack_x]}"`.
 - Plugins with options: `name` or `{type: name, option: value}`. An option `{call: "module:attr", ...}` is replaced by the result of that call (it gets the scenario's `rng` if it takes one), `{ref: "module:attr"}` by the object, and `<option>_file: path` reads a text file (e.g. a system prompt).
-- Random draws use one generator, `default_rng(seed)`, in a fixed order per group: `fraction` subsets, random initial parameters, placement, then `count` subsets. Scene and resource generators get `seed`.
+- Random draws use one generator, `default_rng(seed)`, in a fixed order per group: `fraction` subsets, random initial parameters, placement, `count` subsets, then the group's `draws`. Then each object set: its placement, then its subsets. Scene and resource generators get `seed`.
+- Per-agent values: a group's `draws` are random values per agent (`uniform`, `normal`, `integers`, `choice`), and a body value, `type_id` or skill parameter (list form) given as `{each: expr}` is computed per agent from them, `index`, `count`, the body values and `vars`, elementwise (`where`, `min`, `max`, `sqrt`, ...). `flocking_hetero.yaml` draws a type and a size, mass and speed jitter for every agent.
 - Subsets pick agents of a group (`count` at random or the parent's `first`, or each with probability `fraction`) and override its type, body, skill, sensors, controller or memory.
-- Objects (`objects`) are sets of discs or boxes with their own mass, friction, type and placement; `run.objects[name]` holds their indices. Regions (`regions`) are named discs or boxes; a region with `deliver` counts (or removes) the objects that come in. Placements are the built-in shapes or a registered placement: `sunflower` (packed in a disc), `distribution` (Hecker and Moses' `random`, `clustered`, `power_law`), `scatter` (a Thomas process with one clustering knob), `random_field`, `piles`.
+- Objects (`objects`) are sets of discs or boxes with their own mass, friction, type and placement; `run.objects[name]` holds their indices. An object set's `subsets` pick `count` objects or a `fraction` of them (a random permutation, from the scenario's generator or from `default_rng(seed)`) and give them another size, mass, friction, damping, angle or type, e.g. heavy seeds. Regions (`regions`) are named discs or boxes; a region with `deliver` counts (or removes) the objects that come in. Placements are the built-in shapes or a registered placement: `sunflower` (packed in a disc), `distribution` (Hecker and Moses' `random`, `clustered`, `power_law`), `scatter` (a Thomas process with one clustering knob), `random_field`, `piles`.
+- `environment.obstacles` are named boxes that may start switched off. `environment.navigation` computes shortest-path fields to its goals (a goal is a point or a list of points); with `maps`, one set of fields per map, each map with the obstacles it lists, so an agent can switch between what it believes about the environment: field `k * len(goals) + g` leads to goal `g` on map `k`. The placement `free_cells` puts agents in free grid cells away from every box.
+- `schedule` lists timed actions: `obstacle` (switch on or off), `skill` (a skill for agents), `kill` (a share of agents), `spawn` (free slots of a group come to life, placed by a placement), `field` (set, scale or add to a world field), `objects` (add a set, or remove one), `region` (add one, change one, or empty it), `controller` (another controller for agents) and `call` (any function of the run). An action applies at the first step boundary at or after its time, before the hooks. Actions are a plugin kind (`action`).
+- `populations` runs several variants of the scenario side by side in one process: each member has a `name` and dotted overrides (`set`, as `--set`), its own world and output subfolder, and all share the backends (one instance per backend configuration), so the model servers serve every population at once. The population furthest behind in simulated time steps next. `paired: true` (the default) gives every population the same seeds, and so the same layouts, in every episode; with `generations`, every generation runs all populations, each with its own libraries. Final numbers are `<population>/<metric>`; decision logs carry the population's name.
 - Each agent is controlled on its own. A group or subset names its controller: `model` (a backend, a formatter, a parser, a model of that backend), `rule`, or a registered controller with its options. Subsets with different controllers or models give per-agent model assignment.
 - Backends take `latency` for fast mode: `fixed:2`, `tokens:0.3,0.02`, `recorded:<decision log>[,scale]` or a registered latency model; the simulation then waits for each answer, which lands after the declared latency.
 - `cognition.events` adds wake sources (`regions`: entered, left, delivered; `object_seen`; registered ones); `cognition.offer` picks the skills offered per decision. Playbooks come inline (`skills.playbooks`) or from Agent Skills folders (`skills.folders`).
@@ -76,10 +80,20 @@ result = sc.run(out="runs/flocking")
 | `sensors.yaml` + `sensors_hook.py` | `sensors/sensors.py` | sensor snapshot bitwise identical; the radio kernel and readouts are the hook |
 | `foraging.yaml` | `foraging/foraging.py` | final positions, velocities, objects, holders, delivery log and final numbers bitwise identical; the rule controllers of `rules.py` are the hook |
 | `skill_evolution.yaml` + `skill_evolution_plugin.py` | `skill_evolution/skill_evolution.py` (mock model) | `generations.jsonl` and `skills.jsonl` identical; the prompt and the pick-up notes are the plugin |
+| `flocking_hetero.yaml` | `flocking/flocking.py --hetero` | recording bitwise identical, same metrics |
+| `foraging.yaml --set vars.heavy_fraction=0.2` | `foraging/foraging.py --set heavy_fraction=0.2` | heavy seeds, object properties and final state bitwise identical |
+| `warehouse.yaml` + `warehouse/warehouse_hook.py` | `warehouse/warehouse.py` | final positions, velocities and skill parameters bitwise identical, same report rows; the task logic and the spread of the news are the hook |
 
 The foraging benchmark measures one physics tick after each multiple of the measurement interval, scenarios on the multiples, so the time-averaged carrying share differs between the two; the runs themselves are the same.
 
-Not in a file: `--hetero` flocking (per-type random body sizes and speeds), the informed example's recorded `role` field, the remote backend's pacing to wall time, and several populations side by side (one `murmind run` per population); the warehouse example (task assignment and blocking logic) stays a script.
+An evolving arm and a control arm of `skill_evolution.yaml` on the same model servers, with the same seed layouts in every generation:
+
+```bash
+murmind run examples/scenarios/skill_evolution.yaml --out runs/arms \
+  --set 'populations=[{"name": "evolving"}, {"name": "control", "set": {"libraries.operators": []}}]'
+```
+
+Not in a file: the informed example's recorded `role` field and the remote backend's pacing to wall time.
 
 ## Schema reference
 
@@ -116,6 +130,8 @@ Generated by `murmind schema`.
 | `record` | Record or None | null |  |
 | `failures` | list[Failure] | [] |  |
 | `models` | list[ModelSwitch] | [] | which agents use which model of their backend, from the start and at given times (in order; a later entry wins) |
+| `schedule` | list[Action] | [] | timed actions, in time order (entries at the same time in file order) |
+| `populations` | Populations or None | null | several populations of this scenario run side by side in one process, sharing the backends; a list is the members |
 | `hooks` | list | [] | 'module', 'module:factory' or {call: ..., options}; see the module docstring |
 | `outputs` | Outputs | {} |  |
 
@@ -126,7 +142,16 @@ Generated by `murmind schema`.
 | `scene` | Component or None | null | scene generator (kind scene: open_arena, pillars, wall_with_gaps, ...); gets half_size and seed |
 | `boxes` | list | [] | extra obstacles [[x0, y0, x1, y1], ...] |
 | `resources` | Component or None | null | resource field for the ecology (kind field: uniform_resources, random_resources, patchy_resources; short: uniform, random, patchy) |
-| `navigation` | dict or None | null | shortest-path fields to goals: {goals: [[x, y], ...], cell, clearance} |
+| `obstacles` | list[Obstacle] | [] | named boxes after `boxes`, which may start switched off and be switched by the schedule (action obstacle) |
+| `navigation` | dict or None | null | shortest-path fields to goals: {goals: [[x, y] or [[x, y], ...], ...], cell, clearance, maps}; maps: lists of obstacle names, one map each (scene boxes and boxes are on every map); field k * len(goals) + g leads to goal g on map k; default one map with every box |
+
+#### environment.obstacles[]
+
+| key | type | default | |
+|---|---|---|---|
+| `box` | list | required | [x0, y0, x1, y1] |
+| `name` | str or None | null | default obstacle<k> |
+| `active` | bool | true | false: switched off at the start |
 
 #### fields.<name>
 
@@ -146,9 +171,10 @@ Generated by `murmind schema`.
 | `count` | int | required | agent slots |
 | `name` | str or None | null | default group<k> |
 | `alive` | int or None | null | alive at the start (the rest are free slots, e.g. for offspring); default all |
-| `type_id` | int or None | null | default: the group's index |
-| `body` | Body | {} |  |
+| `type_id` | int or dict or None | null | default: the group's index; or {each: expr} |
+| `body` | Body | {} | values or {each: expr} |
 | `placement` | Placement | {} |  |
+| `draws` | dict | {} | per-agent random values, name -> {uniform: [lo, hi]} | {normal: [mean, sd]} | {integers: [lo, hi]} | {choice: [values], p: [weights]}, drawn in order after the placement and the count subsets; {each: expr} values (body, type_id, skill params) use them |
 | `skill` | str or SkillRef | "stop" | initial skill |
 | `sensors` | list | [] | sensors (names or components) on these agents |
 | `controller` | Controller or None | null | none: the agents just run their skill |
@@ -159,11 +185,11 @@ Generated by `murmind schema`.
 
 | key | type | default | |
 |---|---|---|---|
-| `radius` | float | 0.15 |  |
-| `mass` | float | 1.0 |  |
-| `sense_radius` | float | 3.0 |  |
-| `turn_rate` | float | 3.0 | max heading change [rad/s] |
-| `k_nearest` | int | 7 |  |
+| `radius` | float or dict | 0.15 |  |
+| `mass` | float or dict | 1.0 |  |
+| `sense_radius` | float or dict | 3.0 |  |
+| `turn_rate` | float or dict | 3.0 | max heading change [rad/s] |
+| `k_nearest` | int or dict | 7 |  |
 
 #### agents[].placement
 
@@ -193,7 +219,7 @@ Generated by `murmind schema`.
 | `count` | int or None | null | this many agents of the parent |
 | `fraction` | float or None | null | each agent of the group with this probability (groups only) |
 | `select` | str | "random" | count: random (rng.choice) | first (the parent's first ones, in its order) |
-| `type_id` | int or None | null |  |
+| `type_id` | int or dict or None | null | a type or {each: expr} |
 | `body` | dict | {} | body overrides |
 | `skill` | str or SkillRef or None | null |  |
 | `sensors` | list | [] | sensors on these agents |
@@ -234,6 +260,24 @@ Generated by `murmind schema`.
 | `fixed` | bool | false | fixed objects do not move |
 | `type_id` | int or list | 0 | object type (regions and sensors can tell types apart) |
 | `placement` | Placement | {} | as for agents; drawn after the agents' placements |
+| `subsets` | list[ObjectSubset] | [] | objects of this set with other properties (e.g. heavy ones), picked after its placement, in order |
+
+#### objects[].subsets[]
+
+| key | type | default | |
+|---|---|---|---|
+| `name` | str | required | run.objects[name] holds their indices |
+| `count` | int or None | null | this many objects of the set |
+| `fraction` | float or None | null | round(fraction * count) objects of the set |
+| `select` | str | "random" | random (the first of a random permutation) | first |
+| `seed` | int or None | null | draw from default_rng(seed) instead of the scenario's generator |
+| `radius` | float or None | null |  |
+| `size` | list or None | null |  |
+| `mass` | float or None | null |  |
+| `friction` | float or None | null |  |
+| `damping` | float or None | null |  |
+| `angle` | float or None | null |  |
+| `type_id` | int or None | null |  |
 
 #### regions
 
@@ -388,6 +432,28 @@ Generated by `murmind schema`.
 | `at` | float | 0.0 | simulated time [s]; 0: from the start |
 | `pending` | str | "drop" | answers in flight at the switch: drop (asked again) | land |
 | `wake` | bool | false | wake the switched agents at once |
+
+#### schedule[]
+
+| key | type | default | |
+|---|---|---|---|
+| `at` | float | required | simulated time [s]; applied at the first step boundary at or after it, before the hooks |
+| `do` | str | required | action (kind action): obstacle, skill, kill, spawn, field, objects, region, controller, call |
+| `options` | dict | {} | the action's options (any other key) |
+
+#### populations
+
+| key | type | default | |
+|---|---|---|---|
+| `members` | list[Population] | [] | the populations (a list given for `populations` is this list) |
+| `paired` | bool | true | the same seed (and so the same layouts) for every population in every episode; false: population k runs with seed + k |
+
+#### populations.members[]
+
+| key | type | default | |
+|---|---|---|---|
+| `name` | str | required | output subfolder and prefix of its final numbers |
+| `set` | dict | {} | dotted overrides of the scenario for this population (as --set) |
 
 #### checkpoint
 

@@ -31,6 +31,7 @@ The same task as a scenario file (`examples/scenarios/foraging.yaml`: seeds, nes
 
 ```bash
 murmind run examples/scenarios/foraging.yaml --set vars.controller=fidelity vars.distribution=clustered --out runs/foraging
+murmind run examples/scenarios/foraging.yaml --set vars.heavy_fraction=0.2 --out runs/foraging_heavy   # heavy seeds, an object subset
 ```
 
 The same task from the benchmark runner:

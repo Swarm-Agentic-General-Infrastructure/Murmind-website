@@ -40,6 +40,7 @@ fields:
 | `controller` | a controller factory for scenario files, `factory([run,] **options)` |
 | `event` | a wake source for model controllers, `factory([run,] **options) -> fn(now) -> [(agents, info)]` |
 | `event_kind` | a kind of event, defined with `murmind.agents.event_kind(name, priority)` |
+| `action` | a timed action for the `schedule` of scenario files, such as switching an obstacle or spawning agents ([scenarios](../scenarios/)) |
 | `metric` | an observer-side measurement for scenario runs, `fn(run, **options) -> dict` |
 | `operator`, `selection`, `score` | variation operators, parent selection and per-agent scores of [skill libraries](../skill-libraries/) |
 | `transfer_trigger`, `transfer_accept` | when an agent sends a skill to its neighbors, and whether a receiver accepts it |

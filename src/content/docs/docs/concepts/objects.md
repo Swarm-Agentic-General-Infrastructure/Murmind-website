@@ -33,6 +33,10 @@ An agent holds at most one object, by a stiff damped spring to the point where i
 
 The skills are registered when the world gets its first objects, so models are offered them only in worlds with objects.
 
+## Many objects
+
+Objects that no agent touches skip the agent pass, objects at rest skip the contact pass, and range queries go through a coarse object grid, so tasks with many objects run faster with the same results. On CPU, foraging with 1,000, 10,000 and 50,000 robots (4 seeds each) ran 2.8x, 3.7x and 4.6x faster than before.
+
 ## Objects and models
 
 Models see objects as local handles such as `object:0`, from what their sensors report (`ObjectSensor.describe` through `Cognition(sensors=...)`). The lidar and the semantic camera also see objects.
@@ -52,6 +56,6 @@ regions.agents_in("field")            # ids of the agents inside now
 cog.add_event_source(regions.event_source())   # wake model agents on deliveries and region changes
 ```
 
-New object geometries are registered as an `ObjectShape` under the kind `object_shape` and used with `world.add_objects(shape=name)`. In a scenario file, objects and regions are the `objects` and `regions` keys ([scenarios](../scenarios/)).
+New object geometries are registered as an `ObjectShape` under the kind `object_shape` and used with `world.add_objects(shape=name)`. In a scenario file, objects and regions are the `objects` and `regions` keys, and object `subsets` give part of a set another size, mass, friction or type ([scenarios](../scenarios/)).
 
 See the [collective transport](../../examples/transport/) and [foraging](../../examples/foraging/) examples.
