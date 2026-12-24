@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 610" class="mv mv-loop" role="img" aria-labelledby="mv-loop-t">
 <title id="mv-loop-t">The skill loop: robots act, the swarm summarizes new skills from their decisions, tests them, adds them to per-robot libraries, and libraries are inherited by offspring and shared between neighbors. New skills nest inside larger ones: here search, pick up and carry nest in a new skill followed by a hand-over.</title>
 <style>
-.mv-loop{--a0:#0f766e;--t0:#0d1218;--m0:#5b6675;--l0:#cfd6df;--c0:#ffffff;
---A:var(--accent,var(--a0));--T:var(--text,var(--t0));--M:var(--muted,var(--m0));--L:var(--line,var(--l0));--C:var(--card,var(--c0));
+.mv-loop{--a0:#c2510a;--at0:#a84508;--af0:#c2510a;--ai0:#ffffff;--t0:#1a1b1c;--m0:#585650;--l0:#d0cdc6;--c0:#fbfaf8;
+--A:var(--accent-line,var(--a0));--AT:var(--accent-text,var(--at0));--AF:var(--accent,var(--af0));--AI:var(--accent-ink,var(--ai0));
+--T:var(--text,var(--t0));--M:var(--muted,var(--m0));--L:var(--line,var(--l0));--C:var(--card,var(--c0));
 font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-@media (prefers-color-scheme:dark){.mv-loop{--a0:#2dd4bf;--t0:#e8edf3;--m0:#8a96a8;--l0:#2a3442;--c0:#0f141b}}
+@media (prefers-color-scheme:dark){.mv-loop{--a0:#f08a24;--at0:#f39a40;--af0:#f08a24;--ai0:#1a1007;--t0:#ecebe7;--m0:#a3a19b;--l0:#303235;--c0:#1d1e20;}}
 .mv-loop .mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
-.mv-loop .t{fill:var(--T)} .mv-loop .m{fill:var(--M)} .mv-loop .b{font-weight:700} .mv-loop .a{fill:var(--A)}
+.mv-loop .t{fill:var(--T)} .mv-loop .m{fill:var(--M)} .mv-loop .b{font-weight:700} .mv-loop .a{fill:var(--AT)}
 .mv-loop .fa{fill:var(--A)} .mv-loop .fc{fill:var(--C)} .mv-loop .fm{fill:var(--M)} .mv-loop .fn{fill:none}
 .mv-loop .sa{stroke:var(--A)} .mv-loop .sl{stroke:var(--L)} .mv-loop .sm{stroke:var(--M)}
 .mv-loop .flow{stroke-dasharray:6 6;animation:mv-loop-flow 1.4s linear infinite}

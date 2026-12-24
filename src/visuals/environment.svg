@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 820 500" class="mv mv-env" role="img" aria-labelledby="mv-env-t">
 <title id="mv-env-t">The same starting swarm evolves on a fixed food field and on one that changes every 60 s. On fixed food it evolves to settle and aggregate, on moving food to travel with the food. Evolved speed 0.17 versus 0.52 m/s, alignment 0.19 versus 0.99, cohesion 0.58 versus 0.21, after 6 h, 3 seeds.</title>
 <style>
-.mv-env{--a0:#0f766e;--t0:#0d1218;--m0:#5b6675;--l0:#cfd6df;--c0:#ffffff;
---A:var(--accent,var(--a0));--T:var(--text,var(--t0));--M:var(--muted,var(--m0));--L:var(--line,var(--l0));--C:var(--card,var(--c0));
+.mv-env{--a0:#c2510a;--at0:#a84508;--af0:#c2510a;--ai0:#ffffff;--t0:#1a1b1c;--m0:#585650;--l0:#d0cdc6;--c0:#fbfaf8;
+--A:var(--accent-line,var(--a0));--AT:var(--accent-text,var(--at0));--AF:var(--accent,var(--af0));--AI:var(--accent-ink,var(--ai0));
+--T:var(--text,var(--t0));--M:var(--muted,var(--m0));--L:var(--line,var(--l0));--C:var(--card,var(--c0));
 font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-@media (prefers-color-scheme:dark){.mv-env{--a0:#2dd4bf;--t0:#e8edf3;--m0:#8a96a8;--l0:#2a3442;--c0:#0f141b}}
+@media (prefers-color-scheme:dark){.mv-env{--a0:#f08a24;--at0:#f39a40;--af0:#f08a24;--ai0:#1a1007;--t0:#ecebe7;--m0:#a3a19b;--l0:#303235;--c0:#1d1e20;}}
 .mv-env .mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
-.mv-env .t{fill:var(--T)} .mv-env .m{fill:var(--M)} .mv-env .b{font-weight:700} .mv-env .a{fill:var(--A)}
+.mv-env .t{fill:var(--T)} .mv-env .m{fill:var(--M)} .mv-env .b{font-weight:700} .mv-env .a{fill:var(--AT)}
 .mv-env .fa{fill:var(--A)} .mv-env .fc{fill:var(--C)} .mv-env .fm{fill:var(--M)} .mv-env .fn{fill:none}
 .mv-env .sa{stroke:var(--A)} .mv-env .sl{stroke:var(--L)} .mv-env .sm{stroke:var(--M)}
 .mv-env .flow{stroke-dasharray:6 6;animation:mv-env-flow 1.4s linear infinite}

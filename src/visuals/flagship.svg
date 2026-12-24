@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 880 400" class="mv mv-flag" role="img" aria-labelledby="mv-flag-t">
 <title id="mv-flag-t">Deliveries per robot per minute, 20 robots, frozen test on 5 fresh seeds. Base model (Qwen3-8B, primitives only): 0.237; Base model + learned skills (the 3 learned skills added): 0.484, +104%; Fine-tuned model (trained on runs with primitives): 0.303, +28%; Fine-tuned model + learned skills (trained on runs with the learned skills): 0.494, +108%.</title>
 <style>
-.mv-flag{--a0:#0f766e;--t0:#0d1218;--m0:#5b6675;--l0:#cfd6df;--c0:#ffffff;
---A:var(--accent,var(--a0));--T:var(--text,var(--t0));--M:var(--muted,var(--m0));--L:var(--line,var(--l0));--C:var(--card,var(--c0));
+.mv-flag{--a0:#c2510a;--at0:#a84508;--af0:#c2510a;--ai0:#ffffff;--t0:#1a1b1c;--m0:#585650;--l0:#d0cdc6;--c0:#fbfaf8;
+--A:var(--accent-line,var(--a0));--AT:var(--accent-text,var(--at0));--AF:var(--accent,var(--af0));--AI:var(--accent-ink,var(--ai0));
+--T:var(--text,var(--t0));--M:var(--muted,var(--m0));--L:var(--line,var(--l0));--C:var(--card,var(--c0));
 font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-@media (prefers-color-scheme:dark){.mv-flag{--a0:#2dd4bf;--t0:#e8edf3;--m0:#8a96a8;--l0:#2a3442;--c0:#0f141b}}
+@media (prefers-color-scheme:dark){.mv-flag{--a0:#f08a24;--at0:#f39a40;--af0:#f08a24;--ai0:#1a1007;--t0:#ecebe7;--m0:#a3a19b;--l0:#303235;--c0:#1d1e20;}}
 .mv-flag .mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
-.mv-flag .t{fill:var(--T)} .mv-flag .m{fill:var(--M)} .mv-flag .b{font-weight:700} .mv-flag .a{fill:var(--A)}
+.mv-flag .t{fill:var(--T)} .mv-flag .m{fill:var(--M)} .mv-flag .b{font-weight:700} .mv-flag .a{fill:var(--AT)}
 .mv-flag .fa{fill:var(--A)} .mv-flag .fc{fill:var(--C)} .mv-flag .fm{fill:var(--M)} .mv-flag .fn{fill:none}
 .mv-flag .sa{stroke:var(--A)} .mv-flag .sl{stroke:var(--L)} .mv-flag .sm{stroke:var(--M)}
 .mv-flag .flow{stroke-dasharray:6 6;animation:mv-flag-flow 1.4s linear infinite}

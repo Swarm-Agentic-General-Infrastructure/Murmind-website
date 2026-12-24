@@ -25,7 +25,7 @@ export default defineConfig({
 					href: 'https://github.com/Swarm-Agentic-General-Infrastructure/Murmind',
 				},
 			],
-			customCss: ['./src/styles/starlight.css'],
+			customCss: ['./src/styles/palette.css', './src/styles/starlight.css'],
 			sidebar: [
 				{
 					label: 'Getting started',

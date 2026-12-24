@@ -11,7 +11,7 @@
  *   data-max="200"               most robots (scaled down with the canvas area)
  *   data-labels="0"              no skill-call labels
  *   data-clear="center"          keep labels out of the middle, behind a headline
- * Colors come from the CSS custom properties --accent, --text and --card. Runs at 30 frames per
+ * Colors come from the CSS custom properties --accent-line, --text and --card (palette.css). Runs at 30 frames per
  * second, pauses off screen and in hidden tabs, and draws one still frame with reduced motion.
  */
 const HERE = new URL('.', import.meta.url).href;
@@ -62,7 +62,7 @@ export function mountSwarm(canvas) {
 		const s = getComputedStyle(canvas);
 		const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 		const c = (k, l, d) => s.getPropertyValue(k).trim() || (dark ? d : l);
-		colors = { a: c('--accent', '#0f766e', '#2dd4bf'), ink: c('--text', '#0d1218', '#e8edf3'), card: c('--card', '#ffffff', '#131922') };
+		colors = { a: c('--accent-line', '#555555', '#aaaaaa'), ink: c('--text', '#111111', '#eeeeee'), card: c('--card', '#ffffff', '#181818') };
 	};
 
 	const seed = (m) => {
@@ -151,7 +151,7 @@ export function mountSwarm(canvas) {
 	const dim = (qx, qy) => {
 		const ex = (qx - W / 2) / (W * 0.36), ey = (qy - H / 2) / (H * 0.42);
 		const d = Math.sqrt(ex * ex + ey * ey);
-		return 0.22 + 0.7 * Math.min(1, Math.max(0, (d - 0.55) / 0.6));
+		return 0.12 + 0.8 * Math.min(1, Math.max(0, (d - 0.55) / 0.6));
 	};
 
 	const spawnGlyph = (now) => {
@@ -170,10 +170,13 @@ export function mountSwarm(canvas) {
 		// Accent rings under the robots run by a model.
 		ctx.strokeStyle = colors.a;
 		ctx.lineWidth = 1.2;
-		ctx.globalAlpha = 0.75;
-		ctx.beginPath();
-		for (let i = 0; i < n; i++) if (model[i]) { ctx.moveTo(x[i] + px * 0.36, y[i]); ctx.arc(x[i], y[i], px * 0.36, 0, Math.PI * 2); }
-		ctx.stroke();
+		for (let i = 0; i < n; i++) {
+			if (!model[i]) continue;
+			ctx.globalAlpha = clearCenter ? 0.8 * dim(x[i], y[i]) : 0.75;
+			ctx.beginPath();
+			ctx.arc(x[i], y[i], px * 0.36, 0, Math.PI * 2);
+			ctx.stroke();
+		}
 		ctx.globalAlpha = 1;
 		for (let i = 0; i < n; i++) {
 			const K = KINDS[kind[i]];

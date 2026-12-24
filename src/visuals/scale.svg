@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 450" class="mv mv-scale" role="img" aria-labelledby="mv-scale-t">
 <title id="mv-scale-t">200,000 robots on one GPU. Each robot stands for 1,000 robots. 10,000 flocking robots run at 17x real time and 200,000 at 5.7x real time on one A100.</title>
 <style>
-.mv-scale{--a0:#0f766e;--t0:#0d1218;--m0:#5b6675;--l0:#cfd6df;--c0:#ffffff;
---A:var(--accent,var(--a0));--T:var(--text,var(--t0));--M:var(--muted,var(--m0));--L:var(--line,var(--l0));--C:var(--card,var(--c0));
+.mv-scale{--a0:#c2510a;--at0:#a84508;--af0:#c2510a;--ai0:#ffffff;--t0:#1a1b1c;--m0:#585650;--l0:#d0cdc6;--c0:#fbfaf8;
+--A:var(--accent-line,var(--a0));--AT:var(--accent-text,var(--at0));--AF:var(--accent,var(--af0));--AI:var(--accent-ink,var(--ai0));
+--T:var(--text,var(--t0));--M:var(--muted,var(--m0));--L:var(--line,var(--l0));--C:var(--card,var(--c0));
 font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-@media (prefers-color-scheme:dark){.mv-scale{--a0:#2dd4bf;--t0:#e8edf3;--m0:#8a96a8;--l0:#2a3442;--c0:#0f141b}}
+@media (prefers-color-scheme:dark){.mv-scale{--a0:#f08a24;--at0:#f39a40;--af0:#f08a24;--ai0:#1a1007;--t0:#ecebe7;--m0:#a3a19b;--l0:#303235;--c0:#1d1e20;}}
 .mv-scale .mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
-.mv-scale .t{fill:var(--T)} .mv-scale .m{fill:var(--M)} .mv-scale .b{font-weight:700} .mv-scale .a{fill:var(--A)}
+.mv-scale .t{fill:var(--T)} .mv-scale .m{fill:var(--M)} .mv-scale .b{font-weight:700} .mv-scale .a{fill:var(--AT)}
 .mv-scale .fa{fill:var(--A)} .mv-scale .fc{fill:var(--C)} .mv-scale .fm{fill:var(--M)} .mv-scale .fn{fill:none}
 .mv-scale .sa{stroke:var(--A)} .mv-scale .sl{stroke:var(--L)} .mv-scale .sm{stroke:var(--M)}
 .mv-scale .flow{stroke-dasharray:6 6;animation:mv-scale-flow 1.4s linear infinite}

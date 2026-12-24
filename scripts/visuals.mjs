@@ -4,25 +4,39 @@
 // node scripts/visuals.mjs
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { palette, paletteCss } from '../src/styles/palette.mjs';
 
 const out = join(import.meta.dirname, '..', 'src/visuals');
 mkdirSync(join(out, 'icons'), { recursive: true });
+
+const PAL = palette();
+const svgVars = (c) => `--a0:${c.accentLine};--at0:${c.accentText};--af0:${c.accent};--ai0:${c.accentInk};--t0:${c.text};--m0:${c.muted};--l0:${c.line};--c0:${c.card};`;
+
+// The palette as CSS for the site and the docs, for swarm.html, and in the favicon.
+const root = join(import.meta.dirname, '..');
+writeFileSync(join(root, 'src/styles/palette.css'), paletteCss());
+writeFileSync(join(root, 'public/visuals/palette.css'), paletteCss());
+writeFileSync(join(root, 'public/favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none"><g fill="${PAL.light.accentLine}"><circle cx="9" cy="10" r="2.4"/><circle cx="16" cy="7" r="2.4"/><circle cx="23" cy="10" r="2.4"/><circle cx="12.5" cy="17" r="2.4"/><circle cx="19.5" cy="17" r="2.4"/><circle cx="16" cy="24" r="2.4"/></g><circle cx="16" cy="17" r="1.6" fill="${PAL.light.text}"/></svg>
+`);
 
 const f = (v) => +v.toFixed(2);
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const rs = (s) => (seed = s);
 
-// Industrial look: one accent color, thin technical lines, square corners, mono labels.
+// Industrial look: one accent color, thin technical lines, square corners, mono labels. Colors come
+// from the page's theme variables when inlined, and from the palette in src/styles/palette.mjs when
+// the file stands on its own.
 const head = (p, w, h, label, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" class="mv ${p}" role="img" aria-labelledby="${p}-t">
 <title id="${p}-t">${label}</title>
 <style>
-.${p}{--a0:#0f766e;--t0:#0d1218;--m0:#5b6675;--l0:#cfd6df;--c0:#ffffff;
---A:var(--accent,var(--a0));--T:var(--text,var(--t0));--M:var(--muted,var(--m0));--L:var(--line,var(--l0));--C:var(--card,var(--c0));
+.${p}{${svgVars(PAL.light)}
+--A:var(--accent-line,var(--a0));--AT:var(--accent-text,var(--at0));--AF:var(--accent,var(--af0));--AI:var(--accent-ink,var(--ai0));
+--T:var(--text,var(--t0));--M:var(--muted,var(--m0));--L:var(--line,var(--l0));--C:var(--card,var(--c0));
 font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-@media (prefers-color-scheme:dark){.${p}{--a0:#2dd4bf;--t0:#e8edf3;--m0:#8a96a8;--l0:#2a3442;--c0:#0f141b}}
+@media (prefers-color-scheme:dark){.${p}{${svgVars(PAL.dark)}}}
 .${p} .mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
-.${p} .t{fill:var(--T)} .${p} .m{fill:var(--M)} .${p} .b{font-weight:700} .${p} .a{fill:var(--A)}
+.${p} .t{fill:var(--T)} .${p} .m{fill:var(--M)} .${p} .b{font-weight:700} .${p} .a{fill:var(--AT)}
 .${p} .fa{fill:var(--A)} .${p} .fc{fill:var(--C)} .${p} .fm{fill:var(--M)} .${p} .fn{fill:none}
 .${p} .sa{stroke:var(--A)} .${p} .sl{stroke:var(--L)} .${p} .sm{stroke:var(--M)}
 .${p} .flow{stroke-dasharray:6 6;animation:${p}-flow 1.4s linear infinite}
@@ -135,17 +149,19 @@ ${bot('dog', cx, cy, -Math.PI / 2, 120, 2)}
 }
 
 // ---------------------------------------------------------------------------------------------
-// 4. Model control.
+// 4. Model control: the robot's local observation becomes a prompt (text, and a camera image for
+// vision-language models), a foundation model served by vLLM, SGLang or any OpenAI-compatible
+// server reads it and answers with a skill call, and the skill runs on the robot on the GPU.
 const ctlScene = (cx, cy, R) => {
 	const k = R / 128;
-	let s = `<circle cx="${cx}" cy="${cy}" r="${R}" class="fa" opacity=".06"/><circle cx="${cx}" cy="${cy}" r="${R}" class="fn sa" stroke-width="1.6" stroke-dasharray="4 5"/>
+	let s = `<circle cx="${cx}" cy="${cy}" r="${R}" class="fn sa" stroke-width="1.6" stroke-dasharray="4 5"/>
 <path d="M${cx - R - 6} ${cy}H${cx - R + 6}M${cx + R - 6} ${cy}H${cx + R + 6}M${cx} ${cy - R - 6}V${cy - R + 6}M${cx} ${cy + R - 6}V${cy + R + 6}" class="sa" stroke-width="1.6"/>
 <circle cx="${cx}" cy="${cy}" r="${R}" class="fn sa ping" stroke-width="2"/>`;
 	rs(3);
 	[[64, -2.5, 'amr'], [92, -1.65, 'dog'], [100, -0.35, 'dog'], [72, 0.55, 'humanoid'], [100, 1.45, 'amr'], [60, 2.3, 'dog'], [98, 2.85, 'arm']].forEach(
 		([d, a, kind], i) => (s += bot(kind, cx + Math.cos(a) * d * k, cy + Math.sin(a) * d * k, -0.5 + (rnd() - 0.5) * 0.6, 62 * k, i)),
 	);
-	[[164, -2.2], [154, -0.9], [168, 0.9], [156, 2.0], [162, 3.0]].forEach(
+	[[150, -2.2], [146, -0.9], [152, 0.9], [146, 2.0], [150, 3.0]].forEach(
 		([d, a], i) => (s += bot(pick(), cx + Math.cos(a) * d * k, cy + Math.sin(a) * d * k, -0.5 + (rnd() - 0.5) * 1.2, 56 * k, i, ' opacity=".3"')),
 	);
 	s += `<circle cx="${cx}" cy="${cy}" r="${30 * k}" class="fn sa" stroke-width="2"/>` + bot('dog', cx, cy, -0.5, 96 * k, 3);
@@ -154,57 +170,154 @@ const ctlScene = (cx, cy, R) => {
 <g transform="translate(${f((nx + cx) / 2 + 4)} ${f((ny + cy) / 2 - 24)})"><rect x="-12" y="-8" width="24" height="16" class="fc sa" stroke-width="1.6"/><path d="M-12 -8L0 2L12 -8" class="fn sa" stroke-width="1.6"/></g>`;
 	return s;
 };
-const chipModel = (x, y, w) => {
-	let s = `<rect x="${x}" y="${y}" width="${w}" height="${w}" class="fc sa" stroke-width="2"/>`;
-	for (let i = 1; i < 5; i++) {
-		const o = (w * i) / 5;
-		s += `<path d="M${x + o} ${y - 8}V${y}M${x + o} ${y + w}V${y + w + 8}M${x - 8} ${y + o}H${x}M${x + w} ${y + o}H${x + w + 8}" class="sa" stroke-width="1.6"/>`;
-	}
-	const cx = x + w / 2, cy = y + w / 2, xs = [cx - 26, cx, cx + 26], layers = [[-26, 0, 26], [-33, -11, 11, 33], [-16, 16]];
-	for (let l = 0; l < 2; l++) for (const a of layers[l]) for (const b of layers[l + 1]) s += `<line x1="${xs[l]}" y1="${cy + a}" x2="${xs[l + 1]}" y2="${cy + b}" class="sa" stroke-width="1" opacity=".55"/>`;
-	layers.forEach((ls, l) => ls.forEach((a) => (s += `<rect x="${xs[l] - 4}" y="${cy + a - 4}" width="8" height="8" class="fa"/>`)));
+// Cards stacked behind a card: the same thing for the other robots.
+const stack = (x, y, w, h, n = 2, d = 8) => {
+	let s = '';
+	for (let i = n; i > 0; i--) s += `<rect x="${x + i * d}" y="${y - i * d}" width="${w}" height="${h}" class="fc sl" stroke-width="1.2"/>`;
 	return s;
 };
-const callTag = (cx, y, t, w) => `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="38" class="fc sa" stroke-width="1.6"/><path d="M${cx - w / 2} ${y + 8}V${y}H${cx - w / 2 + 8}" class="fn sa" stroke-width="3.5"/><text x="${cx}" y="${y + 25}" text-anchor="middle" class="mono t" font-size="16">${t}</text>`;
-const CALLS = ['follow(neighbor)', 'push(object)', 'message(peer)'];
-const pingCss = (p, cx, cy) => `.${p} .ping{transform-origin:${cx}px ${cy}px;animation:${p}-p 3s ease-out infinite}@keyframes ${p}-p{0%{transform:scale(.15);opacity:.8}100%{transform:scale(1);opacity:0}}`;
-const CTL_LABEL = "Each robot's model reads only what the robot senses, its own state, its neighbors and messages, and answers with skill calls that move the robot on the GPU.";
+// The camera image of a vision-language model: a small top-down picture around the robot, heading up.
+const camera = (x, y, w) => {
+	const c = x + w / 2;
+	let s = `<rect x="${x}" y="${y}" width="${w}" height="${w}" fill="#0b0b0b"/><path d="M${c} ${y + w * 0.62}L${x} ${y + w * 0.05}V${y}H${x + w}V${y + w * 0.05}Z" fill="#2c2c2c"/>`;
+	s += bot('dog', c, y + w * 0.62, -Math.PI / 2, w * 0.36, 2) + bot('amr', x + w * 0.27, y + w * 0.24, 0.4, w * 0.3) + bot('dog', x + w * 0.74, y + w * 0.3, 2.6, w * 0.3, 5);
+	let g = '';
+	for (let i = 1; i < 12; i++) g += `M${f(x + (w * i) / 12)} ${y}V${y + w}M${x} ${f(y + (w * i) / 12)}H${x + w}`;
+	return s + `<path d="${g}" stroke="#000" stroke-width=".6" opacity=".55"/><rect x="${x}" y="${y}" width="${w}" height="${w}" class="fn sm" stroke-width="1"/>`;
+};
+const PROMPT = [
+	['system', 'You are a foraging robot.'],
+	['user', 'home 8.2 m, holding nothing'],
+	['', 'neighbor:1 2.1 m, carrying'],
+	['', 'neighbor:2: "seeds at 12, 4"'],
+	['', 'skills: go_to_site, pick_up,'],
+	['', '  search, bring_home'],
+];
+const PROMPT_LH = 17;
+const promptH = (fs, cam) => 30 + PROMPT.length * PROMPT_LH * (fs / 11.5) + 14 + cam + 14;
+const promptCard = (x, y, w, fs, cam) => {
+	const lh = PROMPT_LH * (fs / 11.5), gut = fs * 0.6 * 7.6, h = promptH(fs, cam);
+	let s = stack(x, y, w, h) + `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="fc sm" stroke-width="1.4"/>
+<rect x="${x}" y="${y}" width="${w}" height="24" class="fl"/><text x="${x + 10}" y="${y + 16.5}" class="mono t" font-size="${fs}">prompt · robot 17</text>`;
+	PROMPT.forEach(([role, t], i) => {
+		const ty = f(y + 24 + 20 + i * lh);
+		if (role) s += `<text x="${x + 10}" y="${ty}" class="mono a" font-size="${fs}">${role}</text>`;
+		s += `<text x="${f(x + 10 + gut)}" y="${ty}" class="mono t" font-size="${fs}" xml:space="preserve">${t.replaceAll('"', '&quot;')}</text>`;
+	});
+	const cy = f(y + 24 + 14 + PROMPT.length * lh);
+	s += `<text x="${x + 10}" y="${f(cy + 13)}" class="mono a" font-size="${fs}">image</text>` + camera(f(x + 10 + gut), cy, cam);
+	s += `<text x="${f(x + 10 + gut + cam + 12)}" y="${f(cy + cam / 2 - 3)}" class="m" font-size="${fs + 1}">camera, for</text><text x="${f(x + 10 + gut + cam + 12)}" y="${f(cy + cam / 2 + 14)}" class="m" font-size="${fs + 1}">vision-language</text><text x="${f(x + 10 + gut + cam + 12)}" y="${f(cy + cam / 2 + 31)}" class="m" font-size="${fs + 1}">models</text>`;
+	return { s, h };
+};
+// Tokens streaming from the prompt into the model.
+const tokens = (x0, y0, x1, y1, n = 6) => {
+	let s = '';
+	for (let i = 0; i < n; i++) {
+		const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
+		s += `<rect x="${f(x - 4.5)}" y="${f(y - 4.5)}" width="9" height="9" class="fa tok" style="animation-delay:${f(-1.2 + (i * 1.2) / n)}s"/>`;
+	}
+	return s;
+};
+// A foundation model: a stack of transformer layers, one of several models that can be swapped in.
+const MODELS = ['Qwen3-8B', 'Qwen3-32B', 'your fine-tune'];
+const modelBlock = (x, y, w, h) => {
+	let s = '';
+	const tab = (tx, ty, t, front) => `<rect x="${tx}" y="${ty}" width="${f(t.length * 6.9 + 16)}" height="18" class="${front ? 'fc sa' : 'fc sl'}" stroke-width="1.2"/><text x="${tx + 8}" y="${ty + 13}" class="mono ${front ? 't' : 'm'}" font-size="11.5">${t}</text>`;
+	for (let i = 2; i > 0; i--) s += `<rect x="${x + i * 14}" y="${y - i * 22}" width="${w}" height="${h}" class="fc sl" stroke-width="1.2"/>` + tab(x + i * 14 + w - (MODELS[i].length * 6.9 + 16), y - i * 22 - 18, MODELS[i], false);
+	s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="fc sa" stroke-width="2"/>` + ticks(x, y, w, h) + tab(x + w - (MODELS[0].length * 6.9 + 16), y - 18, MODELS[0], true);
+	s += `<text x="${x + 16}" y="${y + 30}" class="t b" font-size="19">Foundation model</text><text x="${x + 16}" y="${y + 50}" class="mono a b" font-size="13">LLM / VLM</text>`;
+	// Layers: rows of units, a few of them lit.
+	const cols = Math.floor((w - 32) / 11), rows = 7, gx = x + (w - cols * 11 + 3) / 2, gy = y + 66;
+	rs(5);
+	let units = '', lit = '';
+	for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+		const ux = f(gx + c * 11), uy = f(gy + r * 12), v = rnd();
+		if (v > 0.84) lit += `<rect x="${ux}" y="${uy}" width="8" height="8" class="fa" opacity="${f(0.5 + v / 2)}"/>`;
+		else units += `<rect x="${ux}" y="${uy}" width="8" height="8" class="fm" opacity="${f(0.14 + v * 0.3)}"/>`;
+	}
+	s += units + lit;
+	const fy = gy + rows * 12 + 6;
+	s += `<path d="M${x + 12} ${fy}H${x + w - 12}" class="sl" stroke-width="1"/>
+<text x="${x + 16}" y="${fy + 18}" class="m" font-size="12">served by vLLM, SGLang or</text><text x="${x + 16}" y="${fy + 34}" class="m" font-size="12">any OpenAI-compatible server</text>`;
+	return s;
+};
+const callBox = (x, y, w, fs) => {
+	const lh = fs * 1.45;
+	let s = stack(x, y, w, lh * 2 + 22, 2, 7) + `<rect x="${x}" y="${y}" width="${w}" height="${f(lh * 2 + 22)}" class="fc sa" stroke-width="1.8"/><path d="M${x} ${y + 9}V${y}H${x + 9}" class="fn sa" stroke-width="3.5"/>
+<text x="${x + 12}" y="${f(y + 11 + lh * 0.8)}" class="mono" font-size="${fs}" xml:space="preserve"><tspan class="m">{"skill": </tspan><tspan class="a b">"go_to_site"</tspan><tspan class="m">,</tspan></text>
+<text x="${x + 12}" y="${f(y + 11 + lh * 1.8)}" class="mono" font-size="${fs}" xml:space="preserve"><tspan class="m"> "args": {</tspan><tspan class="t">"x": 12, "y": 4</tspan><tspan class="m">}}</tspan></text>`;
+	return s;
+};
+// Robots carrying out their own calls on the GPU.
+const RUNS = [['side/dog', 'go_to_site(12, 4)'], ['task/pick_up', 'pick_up()'], ['side/humanoid', 'search()'], ['side/amr', 'bring_home()']];
+const runSlot = (cx, y, sw, sh, i) => {
+	const [file, call] = RUNS[i], cw = f(call.length * 6.6 + 14), hot = i === 0;
+	return `<rect x="${f(cx - cw / 2)}" y="${y}" width="${cw}" height="20" class="${hot ? 'af' : 'fc sa'}" stroke-width="1.2"/><text x="${cx}" y="${y + 14}" text-anchor="middle" class="mono ${hot ? 'ai b' : 't'}" font-size="11">${call}</text>
+${pic(file, f(cx - sw / 2 + 6), y + 26, sw - 12, sh - 30)}`;
+};
+const gpuStrip = (x, y, cols, rows, sw, sh) => {
+	const w = cols * sw + 16, h = 30 + rows * sh + 6;
+	let s = frame(x, y, w, h) + `<text x="${x + 12}" y="${y + 20}" class="m mono" font-size="12.5">SKILLS RUN ON THE GPU</text>`;
+	for (let i = 0; i < cols * rows; i++) s += runSlot(x + 8 + ((i % cols) + 0.5) * sw, y + 30 + Math.floor(i / cols) * sh, sw, sh, i);
+	return { s, w, h };
+};
+const ctlCss = (p, cx, cy) =>
+	`.${p} .ping{transform-origin:${cx}px ${cy}px;animation:${p}-p 3s ease-out infinite}@keyframes ${p}-p{0%{transform:scale(.15);opacity:.8}100%{transform:scale(1);opacity:0}}
+.${p} .fl{fill:var(--L)} .${p} .af{fill:var(--AF)} .${p} .ai{fill:var(--AI)}
+.${p} .tok{animation:${p}-tok 1.2s linear infinite}@keyframes ${p}-tok{0%{opacity:.15}50%{opacity:1}100%{opacity:.15}}`;
+const CTL_LABEL = "Each robot's local observation becomes a prompt, text and optionally a camera image. A foundation model, a large language or vision-language model served by vLLM, SGLang or any OpenAI-compatible server, reads it and answers with a skill call, and the skill runs on the robot on the GPU. Every robot has its own prompt and its own call.";
 {
 	const p = 'mv-ctl';
-	const cx = 170, cy = 200, R = 132;
-	let s = head(p, 780, 420, CTL_LABEL, pingCss(p, cx, cy));
-	s += arrowDef(p) + ctlScene(cx, cy, R);
-	s += `<text x="${cx}" y="40" text-anchor="middle" class="m mono" font-size="15">LOCAL VIEW</text>
-<line x1="316" y1="${cy}" x2="368" y2="${cy}" class="sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>
-${chipModel(386, cy - 60, 120)}
-<text x="446" y="${cy + 94}" text-anchor="middle" class="m mono" font-size="15">MODEL</text>
-<line x1="524" y1="${cy}" x2="562" y2="${cy}" class="sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>
-<text x="670" y="${cy - 92}" text-anchor="middle" class="m mono" font-size="15">SKILL CALLS</text>
-`;
-	CALLS.forEach((t, i) => (s += callTag(670, cy - 70 + i * 52, t, 196)));
-	s += `
-<path d="M670 ${cy + 92} V382 H${cx} V${cy + R + 14}" class="fn sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>
-<text x="420" y="410" text-anchor="middle" class="m" font-size="17">skills move the robot on the GPU</text>
+	const cx = 130, cy = 186, R = 100;
+	let s = head(p, 960, 530, CTL_LABEL, ctlCss(p, cx, cy)) + arrowDef(p);
+	s += `<text x="${cx}" y="50" text-anchor="middle" class="m mono" font-size="13">OBSERVATION</text>` + ctlScene(cx, cy, R);
+	s += `<line x1="${cx + R + 10}" y1="${cy}" x2="${cx + R + 38}" y2="${cy}" class="sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>`;
+	const card = promptCard(266, 76, 262, 11.5, 66);
+	s += card.s;
+	s += `<text x="${f(582)}" y="${cy - 14}" text-anchor="middle" class="m mono" font-size="11">tokens</text>` + tokens(556, cy, 606, cy, 4);
+	s += `<line x1="602" y1="${cy}" x2="610" y2="${cy}" class="sa" stroke-width="2" marker-end="url(#${p}-ah)"/>`;
+	const mx = 616, mw = 220, mh = 206, my = 86;
+	s += modelBlock(mx, my, mw, mh);
+	const mcx = mx + mw / 2;
+	s += `<line x1="${mcx}" y1="${my + mh + 6}" x2="${mcx}" y2="${my + mh + 46}" class="sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>
+<text x="${mcx + 12}" y="${my + mh + 32}" class="m mono" font-size="12">SKILL CALL</text>`;
+	s += callBox(mcx - 130, my + mh + 56, 260, 12.5);
+	const g = gpuStrip(30, 352, 4, 1, 132, 130);
+	s += g.s;
+	const cby = my + mh + 56 + 25;
+	s += `<line x1="${mcx - 136}" y1="${cby}" x2="${30 + g.w + 8}" y2="${cby}" class="sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>`;
+	const dx = 30 + 8 + 66;
+	s += `<path d="M${dx} 346 V${cy + R + 30} H${cx} V${cy + R + 12}" class="fn sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>`;
+	s += `<text x="${mcx}" y="${cby + 82}" text-anchor="middle" class="m" font-size="15">every robot: its own prompt,</text><text x="${mcx}" y="${cby + 102}" text-anchor="middle" class="m" font-size="15">its own call</text>
 </svg>
 `;
 	writeFileSync(join(out, 'control.svg'), s);
 }
 {
 	const p = 'mv-ctl-t';
-	const cx = 215, cy = 192, R = 128;
-	let s = head(p, 400, 760, CTL_LABEL, pingCss(p, cx, cy));
-	s += arrowDef(p) + `<text x="${cx}" y="38" text-anchor="middle" class="m mono" font-size="16">LOCAL VIEW</text>` + ctlScene(cx, cy, R);
-	s += `<line x1="${cx}" y1="${cy + R + 8}" x2="${cx}" y2="${cy + R + 40}" class="sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>
-${chipModel(cx - 52, 376, 104)}
-<text x="${cx + 74}" y="434" class="m mono" font-size="16">MODEL</text>
-<line x1="${cx}" y1="492" x2="${cx}" y2="522" class="sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>`;
-	CALLS.forEach((t, i) => (s += callTag(cx, 534 + i * 52, t, 220)));
-	s += `<path d="M${cx - 110} 553 H40 V${cy} H${cx - R - 12}" class="fn sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>
-<text x="200" y="722" text-anchor="middle" class="m" font-size="19">skills move the robot</text>
-<text x="200" y="748" text-anchor="middle" class="m" font-size="19">on the GPU</text>
+	const cx = 200, cy = 150, R = 96;
+	let s = arrowDef(p);
+	s += `<text x="${cx}" y="32" text-anchor="middle" class="m mono" font-size="14">OBSERVATION</text>` + ctlScene(cx, cy, R);
+	s += `<line x1="${cx}" y1="${cy + R + 10}" x2="${cx}" y2="${cy + R + 40}" class="sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>`;
+	const cardY = cy + R + 60, card = promptCard(36, cardY, 312, 12.5, 72);
+	s += card.s;
+	const ty0 = cardY + card.h + 8, my = ty0 + 84, mx = 70, mw = 240, mh = 210;
+	s += modelBlock(mx, my, mw, mh);
+	s += `<text x="${110}" y="${ty0 + 34}" text-anchor="end" class="m mono" font-size="12">tokens</text>` + tokens(122, ty0 + 6, 122, my - 8, 4);
+	const mcx = 122;
+	s += `<line x1="${mcx}" y1="${my + mh + 6}" x2="${mcx}" y2="${my + mh + 40}" class="sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>
+<text x="${mcx + 12}" y="${my + mh + 28}" class="m mono" font-size="13">SKILL CALL</text>`;
+	const cby = my + mh + 50;
+	s += callBox(36, cby, 312, 12.5);
+	const sy = cby + 92;
+	s += `<line x1="${mcx}" y1="${cby + 66}" x2="${mcx}" y2="${sy - 6}" class="sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>`;
+	const g = gpuStrip(24, sy, 2, 2, 168, 136);
+	s += g.s;
+	s += `<path d="M${24 - 2} ${sy + 110} H12 V${cy} H${cx - R - 12}" class="fn sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>`;
+	s += `<text x="200" y="${sy + g.h + 34}" text-anchor="middle" class="m" font-size="17">every robot: its own prompt, its own call</text>
 </svg>
 `;
-	writeFileSync(join(out, 'control-tall.svg'), s);
+	writeFileSync(join(out, 'control-tall.svg'), head(p, 400, Math.ceil(sy + g.h + 52), CTL_LABEL, ctlCss(p, cx, cy)) + s);
 }
 
 // ---------------------------------------------------------------------------------------------

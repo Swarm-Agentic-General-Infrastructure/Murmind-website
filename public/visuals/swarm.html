@@ -8,13 +8,8 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Murmind swarm</title>
+		<link rel="stylesheet" href="./palette.css" />
 		<style>
-			:root {
-				--bg: #0a0d12; --accent: #2dd4bf; --warm: #fb923c; --text: #e8edf3; --muted: #93a0b2; --card: #131922;
-			}
-			:root.light {
-				--bg: #ffffff; --accent: #0f766e; --warm: #c2410c; --text: #0d1218; --muted: #566273; --card: #ffffff;
-			}
 			html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
 			canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
 			.card { position: fixed; inset: 0; z-index: 0; display: grid; place-content: center; text-align: center; pointer-events: none;
@@ -22,13 +17,11 @@
 			.card h1 { position: relative; margin: 0; font-size: clamp(40px, 8vw, 120px); font-weight: 800; letter-spacing: -0.04em; }
 			.card p { position: relative; margin: 18px 0 0; font-size: clamp(16px, 2.2vw, 30px); color: var(--muted); font-style: italic; }
 			.card:empty { display: none; }
-			.card::before { content: ''; position: absolute; inset: 0; z-index: -1;
-				background: radial-gradient(ellipse 42% 40% at 50% 50%, color-mix(in srgb, var(--bg) 85%, transparent), transparent 100%); }
 		</style>
 		<script>
 			const q = new URLSearchParams(location.search);
 			const t = q.get('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-			if (t === 'light') document.documentElement.classList.add('light');
+			document.documentElement.dataset.theme = t;
 		</script>
 	</head>
 	<body>

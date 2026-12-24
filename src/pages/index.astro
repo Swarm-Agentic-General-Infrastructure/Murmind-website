@@ -4,6 +4,11 @@ import Clip from '../components/Clip.astro';
 import Visual from '../components/Visual.astro';
 import { examples } from '../lib/examples';
 import { GITHUB, url } from '../lib/url';
+import { palette } from '../styles/palette.mjs';
+import '../styles/palette.css';
+
+// Theme before a choice is stored: the palette's own (dark, or light for a light-first palette).
+const mode = palette().mode;
 
 const title = 'Murmind: simulator for embodied swarms with foundation-model-based controllers';
 const description =
@@ -42,7 +47,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme={mode}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -55,10 +60,11 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		{site && <meta property="og:image" content={new URL(url('media/flocking.jpg'), Astro.site).href} />}
 		<meta name="twitter:card" content="summary_large_image" />
 		<link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
-		<script is:inline>
-			// Dark first: light only when chosen (shared with the docs' theme setting).
+		<script is:inline define:vars={{ mode }}>
+			// The palette's own theme first; the other one when chosen (shared with the docs' theme setting).
 			try {
-				if (localStorage.getItem('starlight-theme') === 'light') document.documentElement.dataset.theme = 'light';
+				const t = localStorage.getItem('starlight-theme');
+				document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : mode;
 			} catch (e) {}
 		</script>
 	</head>
@@ -85,7 +91,6 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		<main>
 			<section class="hero">
 				<canvas class="swarm" data-swarm data-clear="center" aria-hidden="true"></canvas>
-				<div class="hero-veil" aria-hidden="true"></div>
 				<div class="wrap hero-in">
 					<h1>Large-scale agent-based simulator for embodied swarms with foundation-model-based controllers</h1>
 					<p class="slogan">To scale is to coordinate. Collective intelligence emerges from interaction.</p>
@@ -146,9 +151,9 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 					<header class="sec-head">
 						<p class="kicker">02 · Foundation-model control</p>
 						<h2>Every robot is its own agent.</h2>
-						<p class="lead">Its model sees only the robot's state, its neighbors and its messages, and calls skills.</p>
+						<p class="lead">A foundation model reads each robot's local view as a prompt and answers with a skill call.</p>
 					</header>
-					<Visual name="control" tall class="panel-v wide" />
+					<Visual name="control" tall class="panel-v wide ctl" />
 				</div>
 			</section>
 
@@ -322,36 +327,6 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 
 
 <style is:global>
-	:root {
-		--bg: #0a0e14;
-		--bg2: #0e141c;
-		--card: #0f141b;
-		--line: #222b37;
-		--text: #e8edf3;
-		--muted: #93a0b2;
-		--accent: #2dd4bf;
-		--accent-ink: #04211d;
-		--warm: #fb923c;
-		--shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
-		--s1: #0fa596;
-		--s2: #ea6a12;
-		color-scheme: dark;
-	}
-	:root[data-theme='light'] {
-		--bg: #ffffff;
-		--bg2: #f4f6f9;
-		--card: #ffffff;
-		--line: #e1e6ed;
-		--text: #0d1218;
-		--muted: #566273;
-		--accent: #0f766e;
-		--accent-ink: #ffffff;
-		--warm: #c2410c;
-		--shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-		--s1: #0d9488;
-		--s2: #c2410c;
-		color-scheme: light;
-	}
 	* {
 		box-sizing: border-box;
 	}
@@ -402,8 +377,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		position: sticky;
 		top: 0;
 		z-index: 10;
-		backdrop-filter: saturate(160%) blur(12px);
-		background: color-mix(in srgb, var(--bg) 78%, transparent);
+		background: var(--bg);
 		border-bottom: 1px solid var(--line);
 	}
 	.nav-in {
@@ -476,15 +450,6 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		height: 100%;
 		z-index: -2;
 		pointer-events: none;
-	}
-	.hero-veil {
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		pointer-events: none;
-		background:
-			radial-gradient(ellipse 46% 52% at 50% 50%, color-mix(in srgb, var(--bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg) 40%, transparent) 62%, transparent 100%),
-			linear-gradient(to bottom, transparent 70%, var(--bg));
 	}
 	.hero-in {
 		position: relative;
@@ -561,7 +526,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		letter-spacing: -0.03em;
 		margin-right: 6px;
 		font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 
 	/* sections */
@@ -579,7 +544,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		margin: 0 auto 44px;
 	}
 	.kicker {
-		color: var(--accent);
+		color: var(--accent-text);
 		font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 		text-transform: uppercase;
 		font-weight: 600;
@@ -603,7 +568,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		margin: 26px 0 0;
 	}
 	.more a {
-		color: var(--accent);
+		color: var(--accent-text);
 		text-decoration: none;
 		font-weight: 600;
 	}
@@ -616,14 +581,14 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		margin: 22px auto 0;
 		padding: 10px 18px;
 		border: 1px solid var(--line);
-		border-left: 3px solid var(--accent);
+		border-left: 3px solid var(--accent-line);
 		background: var(--card);
 		color: var(--muted);
 		text-decoration: none;
 		font-size: 16px;
 	}
 	.result b {
-		color: var(--accent);
+		color: var(--accent-text);
 		font-size: 28px;
 		font-weight: 750;
 		letter-spacing: -0.5px;
@@ -657,19 +622,22 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		inset: -1px;
 		pointer-events: none;
 		background:
-			linear-gradient(var(--accent), var(--accent)) top left / 14px 2px,
-			linear-gradient(var(--accent), var(--accent)) top left / 2px 14px,
-			linear-gradient(var(--accent), var(--accent)) top right / 14px 2px,
-			linear-gradient(var(--accent), var(--accent)) top right / 2px 14px,
-			linear-gradient(var(--accent), var(--accent)) bottom left / 14px 2px,
-			linear-gradient(var(--accent), var(--accent)) bottom left / 2px 14px,
-			linear-gradient(var(--accent), var(--accent)) bottom right / 14px 2px,
-			linear-gradient(var(--accent), var(--accent)) bottom right / 2px 14px;
+			linear-gradient(var(--accent-line), var(--accent-line)) top left / 14px 2px,
+			linear-gradient(var(--accent-line), var(--accent-line)) top left / 2px 14px,
+			linear-gradient(var(--accent-line), var(--accent-line)) top right / 14px 2px,
+			linear-gradient(var(--accent-line), var(--accent-line)) top right / 2px 14px,
+			linear-gradient(var(--accent-line), var(--accent-line)) bottom left / 14px 2px,
+			linear-gradient(var(--accent-line), var(--accent-line)) bottom left / 2px 14px,
+			linear-gradient(var(--accent-line), var(--accent-line)) bottom right / 14px 2px,
+			linear-gradient(var(--accent-line), var(--accent-line)) bottom right / 2px 14px;
 		background-repeat: no-repeat;
 	}
 	.panel-v.wide {
 		max-width: 880px;
 		margin: 0 auto;
+	}
+	.panel-v.ctl {
+		max-width: 1040px;
 	}
 	.scale-grid {
 		display: grid;
@@ -695,7 +663,6 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 	}
 	.clip-fig .clip {
 		border: 1px solid var(--line);
-		box-shadow: var(--shadow);
 	}
 	.clips .clip {
 		aspect-ratio: 16 / 9;
@@ -784,7 +751,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		}
 	}
 	.ico {
-		color: var(--accent);
+		color: var(--accent-line);
 	}
 	.ico svg {
 		width: 28px;
@@ -817,17 +784,14 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 	}
 	.card:hover {
 		transform: translateY(-3px);
-		border-color: var(--accent);
+		border-color: var(--accent-line);
 	}
 	.thumb {
 		aspect-ratio: 16 / 9;
-		background: #0b0f14;
+		background: var(--bg2);
 		overflow: hidden;
 		display: grid;
 		place-items: center;
-	}
-	:root[data-theme='light'] .thumb {
-		background: #f1f4f8;
 	}
 	.thumb img {
 		width: 100%;
@@ -846,7 +810,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		padding: 16px;
 		font-size: 12.5px;
 		line-height: 1.55;
-		color: var(--accent);
+		color: var(--accent-text);
 		white-space: pre-wrap;
 		word-break: break-word;
 		width: 100%;

@@ -18,6 +18,7 @@ npm run preview
 - `src/lib/examples.ts`: the example cards on the landing page.
 - `public/media/`: clips (WebM and MP4 converted from the GIFs, poster frames, the original GIFs as fallback).
 - `src/assets/figures/`: figures from the examples, optimized at build time.
+- `src/styles/palette.mjs`: the site's colors. Three palettes (A graphite and safety orange, B drawing paper and signal red, C steel and hazard yellow); `PALETTE` picks one. `node scripts/visuals.mjs` writes it into `src/styles/palette.css` (landing page and docs), `public/visuals/palette.css`, the diagrams and the favicon; then rebuild and re-export the PNGs. `MURMIND_PALETTE=B` overrides it for a preview build.
 - `src/visuals/`: the landing page's diagrams as standalone SVGs (light and dark), served at `/visuals/<name>.svg` next to the robot renders they use. `node scripts/visuals.mjs` regenerates them.
 - `public/visuals/renders/`: renders of open robot models (top views for the swarm, product shots, task scenes), with their licenses in `LICENSES/`.
 - `public/visuals/`: the swarm backdrop (`swarm.js`, and `swarm.html` full screen with `?theme=`, `?title=`, `?sub=`), and PNG exports in `png/`.
