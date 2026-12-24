@@ -78,7 +78,7 @@ const pick = () => {
 // 1. Scale.
 {
 	const p = 'mv-scale';
-	let s = head(p, 600, 450, '200,000 robots on one GPU. Each robot stands for 1,000 robots. 10,000 flocking robots run at 17x real time and 200,000 at 5.7x real time on one A100.');
+	let s = head(p, 600, 450, '200,000 robots on one GPU. Each icon stands for 1,000 robots. 10,000 flocking robots run at 17x real time and 200,000 at 5.7x real time on one A100.');
 	s += `<text x="30" y="58" class="t b" font-size="50" letter-spacing="-1.5">200,000</text>
 <text x="246" y="56" class="m" font-size="21">robots on one GPU</text>
 `;
@@ -91,7 +91,7 @@ const pick = () => {
 <rect x="${x0 - 14}" y="${y0 - 14}" width="${(cols - 1) * pitch + 28}" height="${(rows - 1) * pitch + 28}" class="fn sl" stroke-width="1.2"/>
 <rect x="28" y="390" width="14" height="14" class="fn sa" stroke-width="2"/><text x="52" y="403" font-size="19"><tspan class="t b">10,000</tspan><tspan class="m"> at </tspan><tspan class="t b">17x</tspan><tspan class="m"> real time</tspan></text>
 <rect x="306" y="390" width="14" height="14" class="fn sl" stroke-width="2"/><text x="330" y="403" font-size="19"><tspan class="t b">200,000</tspan><tspan class="m"> at </tspan><tspan class="t b">5.7x</tspan><tspan class="m"> real time</tspan></text>
-<text x="30" y="440" class="m mono" font-size="13.5">1 robot = 1,000 flocking robots · one A100 40GB</text>
+<text x="30" y="440" class="m mono" font-size="13.5">each icon: 1,000 robots · one A100 40GB</text>
 </svg>
 `;
 	writeFileSync(join(out, 'scale.svg'), s);
