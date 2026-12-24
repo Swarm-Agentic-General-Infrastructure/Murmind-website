@@ -2,7 +2,7 @@
 // of 3D robot models in public/visuals/renders/, referenced as "renders/...", so each SVG also
 // works on its own next to that folder (it is served at /visuals/<name>.svg).
 // node scripts/visuals.mjs
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const out = join(import.meta.dirname, '..', 'src/visuals');
@@ -381,6 +381,74 @@ ${frame(430, 150, 350, 180)}${grid(430, 150, 350, 180, 25)}
 </svg>
 `;
 	writeFileSync(join(out, 'environment.svg'), s);
+}
+
+// ---------------------------------------------------------------------------------------------
+// 9. Flagship result: deliveries per robot per minute of the four frozen test arms, a dot per seed.
+// Data: src/data/flagship.json.
+{
+	const data = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'src/data/flagship.json'), 'utf8'));
+	const base = data.arms[0].mean;
+	const pct = (m) => `+${Math.round((m / base - 1) * 100)}%`;
+	const LABEL = `Deliveries per robot per minute, 20 robots, frozen test on 5 fresh seeds. ${data.arms
+		.map((a, i) => `${a.name} (${a.sub}): ${a.mean.toFixed(3)}${i ? `, ${pct(a.mean)}` : ''}`)
+		.join('; ')}.`;
+	// Fills: the base model in gray, fine-tuning alone light accent, learned skills solid accent.
+	const fill = ['class="fm" opacity=".45"', 'class="fa"', 'class="fa" opacity=".42"', 'class="fa"'];
+	const bars = (x0, x1, y0, pitch, bh, max, opts) => {
+		const X = (v) => f(x0 + ((x1 - x0) * v) / max);
+		let s = '';
+		for (let v = 0; v <= max + 1e-9; v += 0.1) {
+			// Wide: one line through all rows; tall: a segment per row, clear of the labels above the bars.
+			if (opts.rowGrid) for (let i = 0; i < 4; i++) s += `<line x1="${X(v)}" y1="${y0 + i * pitch - 8}" x2="${X(v)}" y2="${y0 + i * pitch + bh + 8}" class="sl" stroke-width="1"/>`;
+			else s += `<line x1="${X(v)}" y1="${y0 - 14}" x2="${X(v)}" y2="${y0 + 4 * pitch - pitch + bh + 14}" class="sl" stroke-width="1"/>`;
+			s += `<text x="${X(v)}" y="${y0 + 3 * pitch + bh + 34}" text-anchor="middle" class="m mono" font-size="${opts.tick}">${v.toFixed(1)}</text>`;
+		}
+		data.arms.forEach((a, i) => {
+			const y = y0 + i * pitch;
+			s += opts.label(a, i, y);
+			s += `<rect x="${x0}" y="${y}" width="${f(X(a.mean) - x0)}" height="${bh}" ${fill[i]}><title>${a.name}: ${a.mean.toFixed(3)} deliveries per robot per minute</title></rect>`;
+			s += `<line x1="${X(a.mean)}" y1="${y - 4}" x2="${X(a.mean)}" y2="${y + bh + 4}" class="st" stroke-width="2"/>`;
+			Object.entries(a.seeds).forEach(([seed, v], k) => {
+				const cy = f(y + bh / 2 + (k - 2) * (bh / 6.5));
+				s += `<circle cx="${X(v)}" cy="${cy}" r="${opts.dot}" class="ft sc" stroke-width="1.6"><title>seed ${seed}: ${v.toFixed(3)}</title></circle>`;
+			});
+			const right = Math.max(a.mean, ...Object.values(a.seeds));
+			s += `<text x="${f(X(right) + opts.dot + opts.gap)}" y="${f(y + bh / 2 + opts.val * 0.36)}" font-size="${opts.val}"><tspan class="t b">${a.mean.toFixed(3)}</tspan>${i ? `<tspan class="a b" dx="10">${pct(a.mean)}</tspan>` : ''}</text>`;
+		});
+		return s;
+	};
+	const extra = (p) => `.${p} .ft{fill:var(--T)} .${p} .st{stroke:var(--T)} .${p} .sc{stroke:var(--C)}`;
+	{
+		const p = 'mv-flag';
+		let s = head(p, 880, 400, LABEL, extra(p));
+		s += `<text x="30" y="40" class="m mono" font-size="14">DELIVERIES PER ROBOT PER MINUTE</text>
+<text x="850" y="40" text-anchor="end" class="m" font-size="14">20 robots · frozen test · dots: 5 fresh seeds</text>
+`;
+		s += bars(330, 740, 84, 66, 34, 0.6, {
+			tick: 13, dot: 4.6, gap: 12, val: 18,
+			label: (a, i, y) => `<text x="30" y="${y + 14}" class="t b" font-size="17">${a.name}</text><text x="30" y="${y + 34}" class="m" font-size="13.5">${a.sub}</text>`,
+		});
+		s += `<text x="535" y="392" text-anchor="middle" class="m" font-size="13">mean of 5 seeds, simulated minutes 2-15</text>
+</svg>
+`;
+		writeFileSync(join(out, 'flagship.svg'), s);
+	}
+	{
+		const p = 'mv-flag-t';
+		let s = head(p, 400, 560, LABEL, extra(p));
+		s += `<text x="24" y="36" class="m mono" font-size="13">DELIVERIES PER ROBOT PER MINUTE</text>
+<text x="24" y="58" class="m" font-size="13">20 robots · frozen test · dots: 5 fresh seeds</text>
+`;
+		s += bars(24, 250, 130, 104, 30, 0.6, {
+			tick: 12, dot: 4.2, gap: 8, val: 16, rowGrid: true,
+			label: (a, i, y) => `<text x="24" y="${y - 30}" class="t b" font-size="16">${a.name}</text><text x="24" y="${y - 12}" class="m" font-size="12.5">${a.sub}</text>`,
+		});
+		s += `<text x="137" y="550" text-anchor="middle" class="m" font-size="12.5">mean of 5 seeds, simulated minutes 2-15</text>
+</svg>
+`;
+		writeFileSync(join(out, 'flagship-tall.svg'), s);
+	}
 }
 
 // ---------------------------------------------------------------------------------------------

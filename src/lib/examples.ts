@@ -12,6 +12,7 @@ import rl from '../assets/figures/rl.png';
 import scenarios from '../assets/figures/scenarios.png';
 import finetune from '../assets/figures/finetune.png';
 import foraging from '../assets/figures/foraging.png';
+import skillsFinetune from '../assets/figures/skills_finetune.png';
 
 export interface Example {
 	title: string;
@@ -71,6 +72,12 @@ export const examples: Example[] = [
 		slug: 'skill-evolution',
 		code: 'libs = SkillLibraries(n, base=BASE)\ntr = SkillTransfer(libs, triggers=[ModelShares()])\ncog = Cognition(world, ctrls, offer=libs.offer,\n                transfer=tr)\nlibs.next_generation(deliveries)',
 		text: 'Every forager carries its own skill library, inherited, varied, selected and passed to neighbors.',
+	},
+	{
+		title: 'Learned skills and fine-tuning',
+		slug: 'skills-finetune',
+		cover: skillsFinetune,
+		text: '20 Qwen3-8B robots: learned skills double deliveries, fine-tuning on primitives adds 28%.',
 	},
 	{
 		title: 'Sensors',

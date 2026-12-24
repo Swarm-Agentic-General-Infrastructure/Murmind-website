@@ -5,6 +5,8 @@ description: Model-controlled foragers carry their own skill libraries, inherite
 
 Every robot of a central-place [foraging](../foraging/) swarm is controlled by a foundation model and carries its own skill library. A robot is offered the base foraging skills and the learned skills of its library. Libraries are inherited from parent to offspring and varied on the way, and selection on the robots selects the libraries. A generation is one episode, so the library improves over hundreds of generations inside one run, with no separate A/B evaluation of each candidate skill.
 
+Measured with 20 Qwen3-8B robots, the learned skills double deliveries per robot: see [learned skills and fine-tuning](../skills-finetune/).
+
 The task is `murmind.bench.foraging`: the nest at the center, no pheromones, every robot forages, seeds placed by one of Hecker and Moses' distributions (`random`, `power_law`, `clustered`), fresh positions every generation (`--layouts L` cycles through L layouts instead; `--layouts 1` keeps one, which takes the layout out of the curve over generations).
 
 ## One generation

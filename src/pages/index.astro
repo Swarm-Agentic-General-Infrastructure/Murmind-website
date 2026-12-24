@@ -160,6 +160,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 						<p class="lead">Tested, nested, inherited by offspring and shared between neighbors, generation after generation.</p>
 					</header>
 					<Visual name="skill-loop" tall class="panel-v wide" />
+					<a class="result" href={url('docs/examples/skills-finetune/')}><b>2x</b><span>deliveries with learned skills · 20 robots</span></a>
 					<p class="more"><a href={url('docs/concepts/skill-libraries/')}>Skill libraries →</a></p>
 				</div>
 			</section>
@@ -171,6 +172,7 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 						<h2>From decisions to your own model.</h2>
 					</header>
 					<Visual name="finetune" tall class="panel-v wide" />
+					<a class="result" href={url('docs/examples/skills-finetune/')}><b>+28%</b><span>deliveries, fine-tuned on primitives · 20 robots</span></a>
 					<p class="more"><a href={url('docs/concepts/finetune/')}>Fine-tuning →</a></p>
 				</div>
 			</section>
@@ -604,6 +606,31 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 		color: var(--accent);
 		text-decoration: none;
 		font-weight: 600;
+	}
+	.result {
+		display: flex;
+		width: fit-content;
+		max-width: 100%;
+		align-items: baseline;
+		gap: 14px;
+		margin: 22px auto 0;
+		padding: 10px 18px;
+		border: 1px solid var(--line);
+		border-left: 3px solid var(--accent);
+		background: var(--card);
+		color: var(--muted);
+		text-decoration: none;
+		font-size: 16px;
+	}
+	.result b {
+		color: var(--accent);
+		font-size: 28px;
+		font-weight: 750;
+		letter-spacing: -0.5px;
+		line-height: 1;
+	}
+	.result:hover span {
+		color: var(--text);
 	}
 	.visual svg {
 		display: block;

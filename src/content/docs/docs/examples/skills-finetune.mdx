@@ -1,0 +1,61 @@
+---
+title: Learned skills and fine-tuning
+description: 20 foraging robots, each driven by Qwen3-8B. Skills the swarm learned double deliveries; fine-tuning on primitives adds 28%.
+---
+
+import Visual from '../../../../components/Visual.astro';
+
+20 robots forage for seeds, each controlled by its own Qwen3-8B. Skills the swarm summarized from its own decisions double deliveries per robot. A model fine-tuned on the robots' successful decisions delivers 28% more with primitives alone.
+
+<Visual name="flagship" tall class="mv-panel" />
+
+## Setup
+
+- **Task.** Central-place [foraging](../foraging/): the nest at the center, seeds in two piles that regrow. Robots start with five primitives (`search_step`, `step_to`, `grab`, `carry_step`, `release`), each lasting up to 3 s.
+- **Control.** Every robot is driven by Qwen3-8B. It reads the robot's local observation and calls one skill at a time. Fast mode with a fixed 2 s answer latency.
+- **Population.** Robots live 300 s and the population stays at 20. A free slot goes at once to the offspring of a robot drawn in proportion to its recent deliveries, and the offspring inherits that robot's skill library.
+- **Learning phase.** 3 runs of 45 simulated minutes. Robots summarize their own successful call sequences into composite skills, chain skills they call one after the other, drop skills that deliver less often than the primitive they start with, and share skills with neighbors.
+- **Fine-tuning.** Expert iteration, two rounds. A decision is kept when the same robot delivers a seed within 20 s, and a LoRA adapter is trained on Qwen3-8B from 5,390 kept decisions. One model is trained on runs with primitives only, one on runs with the learned skills.
+- **Frozen test.** Libraries and models fixed, nothing learned. 5 fresh seeds, 15 simulated minutes each. Metric: deliveries per robot per minute over minutes 2 to 15.
+
+## The learned skills
+
+The three skills held by the most robots at the end of the learning phase, frozen for the test. Each is a chain of primitives that runs to its end without waking the model.
+
+<div class="chains">
+	<div class="chain">
+		<p class="chain-name">search_step_then_grab<span>22% of calls</span></p>
+		<ol><li>search_step</li><li>grab</li></ol>
+	</div>
+	<div class="chain">
+		<p class="chain-name">carry_home_7_steps_5<span>21% of calls</span></p>
+		<ol><li>carry_step</li><li>release</li><li>grab</li><li>carry_step</li></ol>
+	</div>
+	<div class="chain">
+		<p class="chain-name">search_step_then_step_to_2_then_grab<span>12% of calls</span></p>
+		<ol><li>search_step</li><li>step_to (0.3, −2.0)</li><li>grab</li></ol>
+	</div>
+</div>
+
+Share of all skill calls by the base model in the test. Together the learned skills take 55% of its calls, and 63% of the calls of the model fine-tuned with them. The two longer skills were built by chaining shorter learned skills: `carry_step → release` was summarized first, then extended with `grab` and `carry_step`.
+
+## Results
+
+Frozen test, 20 robots, mean of seeds 106 to 110.
+
+| | deliveries per robot per minute | vs base model | seeds above base | decisions per delivery |
+|---|---|---|---|---|
+| Base model | 0.237 | | | 103 |
+| Base model + learned skills | 0.484 | +104% | 5 of 5 | 41 |
+| Fine-tuned model | 0.303 | +28% | 5 of 5 | 67 |
+| Fine-tuned model + learned skills | 0.494 | +108% | 5 of 5 | 40 |
+
+- **Learned skills** cut model decisions per delivery from 103 to 41 and halve the time robots wait for an answer (48% of robots idle to 23%).
+- **Fine-tuning on primitives** cuts decisions per delivery from 103 to 67, with the same five primitives.
+- **Fine-tuned with the skills**, the model reaches 0.494, +0.009 against the base model with the same skills (higher on 3 of 5 seeds).
+
+Per-seed values: base model 0.254, 0.236, 0.236, 0.236, 0.225; base model + learned skills 0.521, 0.450, 0.400, 0.511, 0.539; fine-tuned model 0.279, 0.329, 0.286, 0.321, 0.300; fine-tuned model + learned skills 0.525, 0.543, 0.468, 0.471, 0.461.
+
+## Reproduce
+
+Build the learning phase with `examples/skill_evolution/continuous.py` and a constant population refilled by fitness (`--n 20 --population fixed --parent fitness`), then train adapters from its decision logs with the [fine-tuning](../finetune/) loop.

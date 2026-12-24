@@ -69,6 +69,7 @@ export default defineConfig({
 						{ label: 'Evolution', slug: 'docs/examples/evolution' },
 						{ label: 'Skills learned from experience', slug: 'docs/examples/skill-learning' },
 						{ label: 'Skill libraries that evolve', slug: 'docs/examples/skill-evolution' },
+						{ label: 'Learned skills and fine-tuning', slug: 'docs/examples/skills-finetune' },
 						{ label: 'Collective transport', slug: 'docs/examples/transport' },
 						{ label: 'Foraging', slug: 'docs/examples/foraging' },
 						{ label: 'Sensors', slug: 'docs/examples/sensors' },

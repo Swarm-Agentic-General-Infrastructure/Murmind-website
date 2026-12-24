@@ -5,6 +5,8 @@ description: Decision logs train a LoRA adapter for Qwen3-8B with an external tr
 
 Murmind produces the training data, gives external trainers (TRL, verl, OpenRLHF) a rollout and reward interface, serves the trained LoRA adapter back to the robots and evaluates it on the same task. The algorithm and its settings are yours. The scripts here are one example on the informed flock (`flock.yaml`: 2,000 agents, 100 of them driven by Qwen3-8B, 30 of those told the goal).
 
+On 20 foraging robots, a model fine-tuned on the robots' successful decisions delivers 28% more with primitives alone: see [learned skills and fine-tuning](../skills-finetune/).
+
 ![Base model and LoRA adapter](../../../../assets/figures/finetune.png)
 
 *Qwen3-8B and its LoRA adapter on the informed flock, mean of 3 new seeds of 120 s each, from the results table below.*

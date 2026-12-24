@@ -44,3 +44,87 @@
 	color: var(--sl-color-gray-3);
 	margin-top: 0.4rem;
 }
+
+/* Diagrams from src/visuals inlined in the docs take the docs theme. */
+.sl-markdown-content .visual {
+	--accent: var(--sl-color-accent);
+	--text: var(--sl-color-white);
+	--muted: var(--sl-color-gray-3);
+	--line: var(--sl-color-gray-5);
+	--card: var(--sl-color-black);
+	background: var(--sl-color-black);
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 3px;
+	padding: 0.75rem;
+}
+.sl-markdown-content .visual svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.sl-markdown-content .v-tall {
+	display: none;
+}
+@media (max-width: 640px) {
+	.sl-markdown-content .v-wide {
+		display: none;
+	}
+	.sl-markdown-content .v-tall {
+		display: block;
+	}
+}
+
+/* Learned skills as chains of primitives. */
+.chains {
+	display: grid;
+	gap: 0.75rem;
+}
+.sl-markdown-content .chain {
+	border: 1px solid var(--sl-color-gray-5);
+	border-left: 2px solid var(--sl-color-accent);
+	border-radius: 3px;
+	padding: 0.6rem 0.9rem 0.75rem;
+	margin: 0;
+}
+.sl-markdown-content .chain-name {
+	font-family: var(--sl-font-mono);
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-accent);
+	margin: 0 0 0.5rem;
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+.sl-markdown-content .chain-name span {
+	font-family: var(--sl-font);
+	color: var(--sl-color-gray-3);
+}
+.sl-markdown-content .chain ol {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.45rem;
+}
+.sl-markdown-content .chain li {
+	margin: 0;
+	font-family: var(--sl-font-mono);
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-white);
+	border: 1px solid var(--sl-color-gray-4);
+	border-radius: 2px;
+	padding: 0.15rem 0.55rem;
+}
+.sl-markdown-content .chain li + li {
+	position: relative;
+	margin-left: 1.3rem;
+}
+.sl-markdown-content .chain li + li::before {
+	content: '→';
+	position: absolute;
+	left: -1.35rem;
+	color: var(--sl-color-accent);
+}
