@@ -732,32 +732,26 @@ const flowArrow = (p, x1, y1, x2, y2) =>
 	await cover('cover-skill-learning', 'skill_learning_cover.png', s);
 }
 
-// Collective transport: a heavy disc moves only when enough robots hold it.
+// Collective transport: a crate too heavy for one humanoid is carried by three, by hand, to the goal.
+// Renders: dev/website/covers/render_transport.py.
 {
 	const p = 'mv-cov-transport';
 	const W = 1280, H = 720;
-	const LABEL = 'Collective transport, top view: three robots hold a heavy disc that needs three carriers and move it to the goal; a disc held by one robot of the three it needs stays put.';
-	let s = coverHead(p, W, H, LABEL) + coverBg(W, H) + grid(0, 0, W, H, 60);
-	// Goal.
-	const gx = 1090, gy = 380;
-	s += `<circle cx="${gx}" cy="${gy}" r="112" class="fn sa flow" stroke-width="4"/><circle cx="${gx}" cy="${gy}" r="10" class="fa"/><path d="M${gx - 40} ${gy}H${gx + 40}M${gx} ${gy - 40}V${gy + 40}" class="sa" stroke-width="3"/>`;
-	s += label(gx, gy + 160, 'GOAL', 'a', 'middle');
-	// The heavy disc and its three carriers, facing the goal.
-	const dx = 560, dy = 380, R = 118;
-	s += `<circle cx="${dx}" cy="${dy}" r="${R}" class="fa"/><circle cx="${dx}" cy="${dy}" r="${R - 16}" class="fn" stroke="${PAL.dark.accentInk}" stroke-width="3" opacity=".5"/>`;
-	s += `<text x="${dx}" y="${dy + 20}" text-anchor="middle" class="mono b" font-size="58" fill="${PAL.dark.accentInk}">3/3</text>`;
-	// Each carrier's front touches the rim.
-	[[124, 'dog', 1], [180, 'arm', 0], [236, 'dog', 5]].forEach(([deg, kind, k]) => {
-		const a = (deg * Math.PI) / 180, x = dx + R * Math.cos(a) - 66, y = dy + R * Math.sin(a);
-		s += bot(kind, x, y, 0, 176, k);
-	});
-	s += flowArrow(p, dx + R + 24, dy, gx - 130, gy);
-	s += label(dx + 20, dy - R - 44, 'heavy · needs 3', 'a', 'middle', 36);
-	// A disc with one carrier of the three it needs: stuck.
-	const sx = 230, sy = 130;
-	s += `<circle cx="${sx}" cy="${sy}" r="70" class="fn sm" stroke-width="4"/><text x="${sx}" y="${sy + 13}" text-anchor="middle" class="mono m b" font-size="38">1/3</text>`;
-	s += bot('dog', sx - 125, sy, 0, 160, 3);
-	s += label(sx + 96, sy + 10, 'stuck', 'm', 'start', 30);
+	const LABEL = 'Collective transport: three humanoids carry a heavy crate that needs three carriers to the goal; a humanoid alone cannot lift it.';
+	let s = coverHead(p, W, H, LABEL) + coverBg(W, H);
+	// One humanoid alone: stuck.
+	s += pic('task/lift_alone', 20, 30, 320, 296);
+	s += label(60, 368, '1/3', 'm b', 'start', 40) + label(150, 368, 'stuck', 'm', 'start', 30);
+	// Three carriers.
+	const tx = 230, ty = 112, tw = 790, th = 600;
+	s += label(tx + 520, ty + 10, 'heavy · needs 3', 'a', 'middle', 36);
+	s += pic('task/carry_team', tx, ty, tw, th);
+	s += `<rect x="${tx + 446}" y="${ty + 222}" width="132" height="64" class="fa"/><text x="${tx + 512}" y="${ty + 268}" text-anchor="middle" class="mono b" font-size="44" fill="${PAL.dark.accentInk}">3/3</text>`;
+	// Goal, a floor marking.
+	const gx = 1140, gy = 600;
+	s += `<ellipse cx="${gx}" cy="${gy}" rx="112" ry="42" class="fn sa flow" stroke-width="4"/><path d="M${gx - 46} ${gy}H${gx + 46}M${gx} ${gy - 18}V${gy + 18}" class="sa" stroke-width="3"/>`;
+	s += label(gx, gy + 86, 'GOAL', 'a', 'middle');
+	s += flowArrow(p, tx + tw - 30, ty + 380, gx - 60, gy - 54);
 	s += '</svg>\n';
 	await cover('cover-transport', 'transport_cover.png', s);
 }
