@@ -2,10 +2,11 @@ import flocking from '../assets/figures/flocking.png';
 import qwen from '../assets/figures/qwen3_8b.png';
 import traffic from '../assets/figures/traffic.png';
 import evolution from '../assets/figures/evolution.png';
-import transport from '../assets/figures/transport.png';
-import sensors from '../assets/figures/sensors.png';
+import transport from '../assets/figures/transport_cover.png';
+import sensors from '../assets/figures/sensors_cover.png';
 import viz from '../assets/figures/viz.png';
-import skillLearning from '../assets/figures/skill_learning.png';
+import skillLearning from '../assets/figures/skill_learning_cover.png';
+import skillLibrary from '../assets/figures/skill_library.png';
 import customSkill from '../assets/figures/custom_skill.png';
 import models from '../assets/figures/models.png';
 import rl from '../assets/figures/rl.png';
@@ -58,7 +59,7 @@ export const examples: Example[] = [
 	{
 		title: 'Collective transport',
 		slug: 'transport',
-		image: transport,
+		cover: transport,
 		text: '400 robots carry heavy discs that need several carriers each.',
 	},
 	{
@@ -70,7 +71,7 @@ export const examples: Example[] = [
 	{
 		title: 'Skill libraries that evolve',
 		slug: 'skill-evolution',
-		code: 'libs = SkillLibraries(n, base=BASE)\ntr = SkillTransfer(libs, triggers=[ModelShares()])\ncog = Cognition(world, ctrls, offer=libs.offer,\n                transfer=tr)\nlibs.next_generation(deliveries)',
+		cover: skillLibrary,
 		text: 'Every forager carries its own skill library, inherited, varied, selected and passed to neighbors.',
 	},
 	{
@@ -82,7 +83,7 @@ export const examples: Example[] = [
 	{
 		title: 'Sensors',
 		slug: 'sensors',
-		image: sensors,
+		cover: sensors,
 		text: 'Lidar, semantic camera, touch, odometry, a range-and-bearing radio and images for vision-language models on the GPU.',
 	},
 	{

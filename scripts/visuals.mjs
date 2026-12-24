@@ -4,7 +4,7 @@
 // node scripts/visuals.mjs
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { palette, paletteCss } from '../src/styles/palette.mjs';
+import { palette, paletteCss, mix } from '../src/styles/palette.mjs';
 
 const out = join(import.meta.dirname, '..', 'src/visuals');
 mkdirSync(join(out, 'icons'), { recursive: true });
@@ -348,7 +348,7 @@ const STATION = [
 	bot('dog', -14, 9, -0.4, 46, 2) + bot('dog', 14, 9, 0.4, 46, 5) + `<path d="M-5 -12a7 7 0 0 1 10 0M-10 -18a14 14 0 0 1 20 0" class="fn sa" stroke-width="1.8"/>`,
 ];
 const station = (x, y, i) => `<g transform="translate(${f(x)} ${f(y)})"><rect x="-40" y="-40" width="80" height="80" class="fc sl" stroke-width="1.2"/>${ticks(-40, -40, 80, 80, 9)}${STATION[i]}</g>`;
-const STATION_LABELS = ['Robots act', 'Summarize', 'Test', 'Add to libraries', 'Inherit & share'];
+const STATION_LABELS = ['Robots act', 'Summarize', 'Test', 'Add to libraries', 'Inherit &amp; share'];
 const LOOP_LABEL = 'The skill loop: robots act, the swarm summarizes new skills from their decisions, tests them, adds them to per-robot libraries, and libraries are inherited by offspring and shared between neighbors. New skills nest inside larger ones: here search, pick up and carry nest in a new skill followed by a hand-over.';
 {
 	const p = 'mv-loop';
@@ -370,7 +370,7 @@ const LOOP_LABEL = 'The skill loop: robots act, the swarm summarizes new skills 
 		let lx = x, ly = y + 66, anchor = 'middle', lab = [STATION_LABELS[i]];
 		if (i === 0) ly = y - 54;
 		if (i === 1) { lx = x + 54; ly = y + 7; anchor = 'start'; }
-		if (i === 4) { lx = x - 54; lab = ['Inherit', '& share']; ly = y - 4; anchor = 'end'; }
+		if (i === 4) { lx = x - 54; lab = ['Inherit', '&amp; share']; ly = y - 4; anchor = 'end'; }
 		lab.forEach((t, k) => (s += `<text x="${f(lx)}" y="${f(ly + k * 23)}" text-anchor="${anchor}" class="t b" font-size="19">${t}</text>`));
 	});
 	s += composite(244, 244);
@@ -578,4 +578,252 @@ const icons = {
 	plugins: '<path d="M9 3.5v4M15 3.5v4"/><rect x="6" y="7.5" width="12" height="6.5"/><path d="M12 14v3.2a3.3 3.3 0 0 1-3.3 3.3H7"/>',
 };
 for (const [k, v] of Object.entries(icons)) writeFileSync(join(out, 'icons', `${k}.svg`), icon(v));
+// ---------------------------------------------------------------------------------------------
+// 10. Example covers (1280 x 720, always dark): the skill library and skills learned from
+// experience, as cards with a pictogram of each skill's motion. Written as SVG next to the
+// diagrams and exported to PNG in src/assets/figures/ (the renders are embedded for the export).
+const MONO_W = 0.6; // advance of a monospace character, in em
+const GLYPH = {
+	flock: '<path d="M-24 -14H8M-18 0H18M-24 14H8"/><path d="M1 -20L9 -14L1 -8M11 -6L19 0L11 6M1 8L9 14L1 20"/>',
+	follow: '<path d="M-14 12C-4 12 2 -10 12 -10" stroke-dasharray="5 4"/><circle cx="-19" cy="12" r="5.5"/><circle cx="19" cy="-10" r="6.5" class="gf"/>',
+	navigate_to: '<path d="M-22 18C-22 -2 -4 6 6 -6"/><circle cx="-22" cy="18" r="3.5" class="gf"/><circle cx="14" cy="-13" r="10"/><path d="M14 -27V1M0 -13H28"/>',
+	explore: '<path d="M-24 16L-14 -6L-4 10L6 -16L16 4L24 -6"/><circle cx="-24" cy="16" r="3.5" class="gf"/><path d="M16 -10L24 -6L22 3"/>',
+	search: `<path d="${(() => {
+		let d = '';
+		for (let k = 0; k <= 60; k++) {
+			const a = k * 0.32, r = 1.5 + k * 0.42;
+			d += `${k ? 'L' : 'M'}${f(r * Math.cos(a))} ${f(r * Math.sin(a))}`;
+		}
+		return d;
+	})()}"/><circle r="3.5" class="gf"/>`,
+	pick_up: '<path d="M0 -28V-16M-15 4V-16H15V4"/><rect x="-8" y="-4" width="16" height="16" class="gf"/><path d="M-24 22H24"/>',
+	push: '<path d="M-26 0H-8M-15 -7L-8 0L-15 7"/><rect x="-3" y="-11" width="22" height="22" class="gf"/><path d="M24 -6H29M24 6H29"/>',
+	bring_home: '<path d="M6 4L17 -8L28 4V20H6Z"/><path d="M-26 12H-2M-9 5L-2 12L-9 19"/><rect x="-24" y="-10" width="13" height="13" class="gf"/>',
+	send_message: '<circle cx="-16" cy="14" r="5" class="gf"/><path d="M-8 2A12 12 0 0 1 -4 22M-2 -8A26 26 0 0 1 6 28M5 -18A40 40 0 0 1 16 32" transform="rotate(-38 -16 14)"/>',
+};
+const glyph = (name, x, y, s = 1, cls = 'gt') =>
+	`<g transform="translate(${f(x)} ${f(y)}) scale(${s})" class="${cls}" fill="none" stroke-width="${f(3.4 / s)}" stroke-linecap="square">${GLYPH[name]}</g>`;
+// Literal colors, not theme variables: the covers stay dark, and the PNG export does not resolve var().
+const coverHead = (p, w, h, label) => {
+	const c = PAL.dark;
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="${p}" role="img" aria-labelledby="${p}-t">
+<title id="${p}-t">${label}</title>
+<style>
+.${p}{font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.${p} .mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+.${p} .t{fill:${c.text}} .${p} .m{fill:${c.muted}} .${p} .a{fill:${c.accentText}} .${p} .b{font-weight:700}
+.${p} .fa{fill:${c.accentLine}} .${p} .fm{fill:${c.muted}} .${p} .fn{fill:none}
+.${p} .sa{stroke:${c.accentLine}} .${p} .sm{stroke:${mix(c.text, c.bg, 0.3)}}
+.${p} .gt{stroke:${c.text}} .${p} .gt .gf{fill:${c.text}} .${p} .ga{stroke:${c.accentLine}} .${p} .ga .gf{fill:${c.accentLine}}
+.${p} .gm{stroke:${c.muted}} .${p} .gm .gf{fill:${c.muted}}
+.${p} .card{fill:${mix(c.text, c.bg, 0.06)};stroke:${mix(c.text, c.bg, 0.3)}}
+.${p} .lcard{fill:${mix(c.accentLine, c.bg, 0.14)};stroke:${c.accentLine}}
+.${p} .flow{stroke-dasharray:9 7} .${p} .sl{stroke:${c.line}}
+</style>
+<defs><marker id="${p}-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c.accentLine}"/></marker></defs>
+`;
+};
+const coverBg = (w, h) => `<rect width="${w}" height="${h}" fill="${PAL.dark.bg2}"/>`;
+// A skill card: the pictogram, then the name. At thumbnail size (about a fifth of the cover) only
+// big marks read, so the cards are few and large.
+const CARD = { h: 120, g: 84, fs: 36, pad: 22, s: 1.35 };
+const cardW = (name) => Math.ceil(CARD.pad + CARD.g + 14 + name.length * CARD.fs * MONO_W + CARD.pad);
+const skillCard = (x, y, name, w = cardW(name), learned = false) =>
+	`<rect x="${x}" y="${y}" width="${w}" height="${CARD.h}" class="${learned ? 'lcard' : 'card'}" stroke-width="2"/>` +
+	glyph(name, x + CARD.pad + CARD.g / 2, y + CARD.h / 2, CARD.s, learned ? 'ga' : 'gt') +
+	`<text x="${x + CARD.pad + CARD.g + 14}" y="${f(y + CARD.h / 2 + CARD.fs * 0.35)}" class="mono ${learned ? 'a' : 't'}" font-size="${CARD.fs}">${name}</text>`;
+// A base skill as an upright tile: the pictogram above the name.
+const skillTile = (x, y, w, h, name) =>
+	`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="card" stroke-width="2"/>` +
+	glyph(name, x + w / 2, y + h * 0.42, 1.75, 'gt') +
+	`<text x="${f(x + w / 2)}" y="${f(y + h - 26)}" text-anchor="middle" class="mono t" font-size="${CARD.fs}">${name}</text>`;
+// A learned composite: the steps' cards chained by arrows, inside an accent frame.
+const ARROW_GAP = 54;
+const chainW = (names) => names.reduce((s, n) => s + cardW(n), 0) + (names.length - 1) * ARROW_GAP;
+const chain = (p, x, y, names) => {
+	let s = '', cx = x;
+	names.forEach((n, i) => {
+		if (i) {
+			s += `<line x1="${cx + 8}" y1="${y + CARD.h / 2}" x2="${cx + ARROW_GAP - 10}" y2="${y + CARD.h / 2}" class="sa" stroke-width="4" marker-end="url(#${p}-ah)"/>`;
+			cx += ARROW_GAP;
+		}
+		s += skillCard(cx, y, n, cardW(n), true);
+		cx += cardW(n);
+	});
+	return s + ticks(x - 10, y - 10, chainW(names) + 20, CARD.h + 20, 16);
+};
+const embedRenders = async (svg) => {
+	const sharp = (await import('sharp')).default;
+	const files = [...new Set([...svg.matchAll(/href="renders\/([^"]+)"/g)].map((m) => m[1]))];
+	for (const file of files) {
+		const png = await sharp(join(root, 'public/visuals/renders', file)).png().toBuffer();
+		svg = svg.replaceAll(`href="renders/${file}"`, `href="data:image/png;base64,${png.toString('base64')}"`);
+	}
+	return svg;
+};
+const cover = async (name, png, svg) => {
+	writeFileSync(join(out, `${name}.svg`), svg);
+	const sharp = (await import('sharp')).default;
+	await sharp(Buffer.from(await embedRenders(svg)), { density: 72 }).png().toFile(join(root, 'src/assets/figures', png));
+};
+const label = (x, y, t, cls = 'm', anchor = 'start', fs = 30) =>
+	`<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" class="mono ${cls}" font-size="${fs}" letter-spacing="2">${t}</text>`;
+const flowArrow = (p, x1, y1, x2, y2) =>
+	`<path d="M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}" class="fn sa flow" stroke-width="4" marker-end="url(#${p}-ah)"/>`;
+
+// A skill library: classic base skills on the upper shelf, a learned composite on the lower one,
+// and the library passed on to offspring and neighbors.
+{
+	const p = 'mv-cov-lib';
+	const W = 1280, H = 720;
+	const LABEL = 'A skill library: base skills (flock, follow, navigate_to, explore) and a learned composite (search, then pick_up, then bring_home), inherited by offspring and shared with neighbors.';
+	let s = coverHead(p, W, H, LABEL) + coverBg(W, H);
+	const x0 = 60, tw = 278, gap = 16, top = 92, th = 184;
+	const rack = (y) => `<path d="M40 ${y}H${W - 40}" class="sm" stroke-width="5"/>`;
+	s += label(x0, top - 24, 'SKILL LIBRARY');
+	['flock', 'follow', 'navigate_to', 'explore'].forEach((n, i) => (s += skillTile(x0 + i * (tw + gap), top, tw, th, n)));
+	s += rack(top + th + 16);
+	const yl = top + th + 82;
+	s += label(x0, yl - 22, 'LEARNED', 'a');
+	s += chain(p, x0 + 10, yl, ['search', 'pick_up', 'bring_home']);
+	s += rack(yl + CARD.h + 22);
+	// The library spreads: to offspring and to neighbors.
+	const yr = yl + CARD.h + 40;
+	s += pic('side/dog', 60, yr, 230, 130);
+	s += flowArrow(p, 310, yr + 76, 470, yr + 76) + label(390, yr + 50, 'inherited', 'a', 'middle', 28);
+	s += pic('side/dog', 490, yr + 20, 190, 110);
+	s += flowArrow(p, 700, yr + 76, 860, yr + 76) + label(780, yr + 50, 'shared', 'a', 'middle', 28);
+	s += pic('side/arm_amr', 880, yr - 6, 190, 140);
+	s += '</svg>\n';
+	await cover('cover-skill-library', 'skill_library.png', s);
+}
+
+// Skills learned from experience: a frequent sequence in the decision log becomes a learned skill,
+// admitted when an A/B test shows it saves decisions (numbers of the skill learning example).
+{
+	const p = 'mv-cov-learn';
+	const W = 1280, H = 720;
+	const LABEL = 'Skills learned from experience: the frequent sequence navigate_to then flock in the decision log is summarized into one learned skill; with it the robots need 3.09 instead of 4.18 decisions per robot-minute, and it is admitted.';
+	let s = coverHead(p, W, H, LABEL) + coverBg(W, H);
+	const LOG = ['explore', 'navigate_to', 'flock', 'follow', 'navigate_to', 'flock', 'push'];
+	const lx = 60, ly = 92, lh = 82;
+	s += label(lx, 68, 'DECISION LOG');
+	s += `<rect x="${lx - 14}" y="${ly - 8}" width="436" height="${LOG.length * lh + 16}" class="card" stroke-width="2"/>`;
+	LOG.forEach((n, i) => {
+		const y = ly + i * lh, hit = (n === 'navigate_to' && LOG[i + 1] === 'flock') || (n === 'flock' && LOG[i - 1] === 'navigate_to');
+		if (n === 'navigate_to' && hit) s += `<rect x="${lx - 4}" y="${y + 2}" width="416" height="${2 * lh - 4}" class="fa" opacity=".16"/><path d="M${lx - 4} ${y + 2}V${y + 2 * lh - 2}" class="sa" stroke-width="7"/>`;
+		s += glyph(n, lx + 44, y + lh / 2, 0.95, hit ? 'ga' : 'gm');
+		s += `<text x="${lx + 96}" y="${f(y + lh / 2 + 12)}" class="mono ${hit ? 'a' : 'm'}" font-size="36">${n}</text>`;
+	});
+	const cx = 530, cy = 142, c = ['navigate_to', 'flock'];
+	s += flowArrow(p, 488, 300, cx - 14, cy + CARD.h / 2 + 30);
+	s += label(cx, cy - 32, 'LEARNED SKILL', 'a');
+	s += chain(p, cx, cy, c);
+	const ty = 380, bx = 760, bw = 330, max = 4.5;
+	s += label(cx, ty, 'A/B TEST') + label(cx + 170, ty, 'decisions / robot-min', 'm', 'start', 22);
+	[['without', 4.18, 'fm', '.6'], ['with', 3.09, 'fa', '1']].forEach(([n, v, cls, op], i) => {
+		const y = ty + 22 + i * 84;
+		s += `<text x="${cx}" y="${y + 44}" class="mono t" font-size="36">${n}</text>`;
+		s += `<rect x="${bx}" y="${y + 8}" width="${f((bw * v) / max)}" height="52" class="${cls}" opacity="${op}"/>`;
+		s += `<text x="${f(bx + (bw * v) / max + 16)}" y="${y + 47}" class="mono t b" font-size="36">${v.toFixed(2)}</text>`;
+	});
+	s += `<path d="M${cx} ${ty + 236}l18 18l34 -36" class="fn sa" stroke-width="7"/><text x="${cx + 76}" y="${ty + 262}" class="mono" font-size="36"><tspan class="t b">admitted</tspan><tspan class="a b" dx="22">−26%</tspan></text>`;
+	s += '</svg>\n';
+	await cover('cover-skill-learning', 'skill_learning_cover.png', s);
+}
+
+// Collective transport: a heavy disc moves only when enough robots hold it.
+{
+	const p = 'mv-cov-transport';
+	const W = 1280, H = 720;
+	const LABEL = 'Collective transport, top view: three robots hold a heavy disc that needs three carriers and move it to the goal; a disc held by one robot of the three it needs stays put.';
+	let s = coverHead(p, W, H, LABEL) + coverBg(W, H) + grid(0, 0, W, H, 60);
+	// Goal.
+	const gx = 1090, gy = 380;
+	s += `<circle cx="${gx}" cy="${gy}" r="112" class="fn sa flow" stroke-width="4"/><circle cx="${gx}" cy="${gy}" r="10" class="fa"/><path d="M${gx - 40} ${gy}H${gx + 40}M${gx} ${gy - 40}V${gy + 40}" class="sa" stroke-width="3"/>`;
+	s += label(gx, gy + 160, 'GOAL', 'a', 'middle');
+	// The heavy disc and its three carriers, facing the goal.
+	const dx = 560, dy = 380, R = 118;
+	s += `<circle cx="${dx}" cy="${dy}" r="${R}" class="fa"/><circle cx="${dx}" cy="${dy}" r="${R - 16}" class="fn" stroke="${PAL.dark.accentInk}" stroke-width="3" opacity=".5"/>`;
+	s += `<text x="${dx}" y="${dy + 20}" text-anchor="middle" class="mono b" font-size="58" fill="${PAL.dark.accentInk}">3/3</text>`;
+	// Each carrier's front touches the rim.
+	[[124, 'dog', 1], [180, 'arm', 0], [236, 'dog', 5]].forEach(([deg, kind, k]) => {
+		const a = (deg * Math.PI) / 180, x = dx + R * Math.cos(a) - 66, y = dy + R * Math.sin(a);
+		s += bot(kind, x, y, 0, 176, k);
+	});
+	s += flowArrow(p, dx + R + 24, dy, gx - 130, gy);
+	s += label(dx + 20, dy - R - 44, 'heavy · needs 3', 'a', 'middle', 36);
+	// A disc with one carrier of the three it needs: stuck.
+	const sx = 230, sy = 130;
+	s += `<circle cx="${sx}" cy="${sy}" r="70" class="fn sm" stroke-width="4"/><text x="${sx}" y="${sy + 13}" text-anchor="middle" class="mono m b" font-size="38">1/3</text>`;
+	s += bot('dog', sx - 125, sy, 0, 160, 3);
+	s += label(sx + 96, sy + 10, 'stuck', 'm', 'start', 30);
+	s += '</svg>\n';
+	await cover('cover-transport', 'transport_cover.png', s);
+}
+
+// Sensors: one wheeled robot, top view, with what each of its sensors covers.
+{
+	const p = 'mv-cov-sensors';
+	const W = 1280, H = 720;
+	const LABEL = 'Sensors of one robot, top view: 32 lidar beams that stop at pillars and robots, a 120 degree camera, a 240 degree neighbor sensor that does not see through obstacles, a range-and-bearing radio and eight touch sectors.';
+	let s = coverHead(p, W, H, LABEL) + coverBg(W, H);
+	const cx = 560, cy = 372;
+	const pillars = [[750, 282, 34], [430, 590, 34], [820, 560, 30], [360, 170, 30]];
+	const robots = [['dog', 850, 410, 2.9, 2], ['amr', 700, 610, 2.2, 0], ['dog', 300, 400, 0.3, 4], ['humanoid', 250, 150, 0.6, 1]];
+	const occluded = [880, 200];
+	const blockers = [...pillars, ...robots.map(([, x, y]) => [x, y, 40]), [...occluded, 40]];
+	// Neighbor sensor: 240 degrees ahead, range 340.
+	const arc = (r, a0, a1) => {
+		const P = (a) => `${f(cx + r * Math.cos((a * Math.PI) / 180))} ${f(cy + r * Math.sin((a * Math.PI) / 180))}`;
+		return `M${P(a0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${P(a1)}`;
+	};
+	s += `<path d="${arc(340, -120, 120)}" class="fn sm flow" stroke-width="3"/>`;
+	s += `<path d="M${cx} ${cy}L${f(cx + 340 * Math.cos((-2 * Math.PI) / 3))} ${f(cy + 340 * Math.sin((-2 * Math.PI) / 3))}M${cx} ${cy}L${f(cx + 340 * Math.cos((2 * Math.PI) / 3))} ${f(cy + 340 * Math.sin((2 * Math.PI) / 3))}" class="sm" stroke-width="2" stroke-dasharray="4 6"/>`;
+	// Camera: 120 degrees ahead.
+	const cr = 290, ca = Math.PI / 3;
+	s += `<path d="M${cx} ${cy}L${f(cx + cr * Math.cos(-ca))} ${f(cy + cr * Math.sin(-ca))}${arc(cr, -60, 60).replace(/^M[^A]+/, '')}Z" fill="${PAL.dark.text}" fill-opacity=".07" stroke="${PAL.dark.text}" stroke-width="2.5"/>`;
+	// Lidar: 32 beams to the first pillar or robot, range 320.
+	let rays = '', hits = '';
+	for (let k = 0; k < 32; k++) {
+		const a = (k * 2 * Math.PI) / 32, ux = Math.cos(a), uy = Math.sin(a);
+		let t = 320, hit = false;
+		for (const [ox, oy, r] of blockers) {
+			const bx = ox - cx, by = oy - cy, b = bx * ux + by * uy, d2 = bx * bx + by * by - b * b;
+			if (b > 0 && d2 < r * r) {
+				const tt = b - Math.sqrt(r * r - d2);
+				if (tt < t) (t = tt), (hit = true);
+			}
+		}
+		rays += `M${f(cx + 60 * ux)} ${f(cy + 60 * uy)}L${f(cx + t * ux)} ${f(cy + t * uy)}`;
+		if (hit) hits += `<circle cx="${f(cx + t * ux)}" cy="${f(cy + t * uy)}" r="6" class="fa"/>`;
+	}
+	s += `<path d="${rays}" class="sa" stroke-width="2" opacity=".85"/>${hits}`;
+	// Pillars and robots.
+	for (const [x, y, r] of pillars) s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${mix(PAL.dark.text, PAL.dark.bg, 0.22)}" stroke="${PAL.dark.muted}" stroke-width="2"/>`;
+	for (const [kind, x, y, a, k] of robots) s += bot(kind, x, y, a, 110, k);
+	s += bot('dog', occluded[0], occluded[1], 2.6, 110, 6, ' opacity=".35"');
+	s += `<path d="M${occluded[0] - 30} ${occluded[1] - 30}l60 60m0 -60l-60 60" class="sm" stroke-width="3"/>`;
+	// Radio: range and bearing to a sender.
+	const [rx, ry] = [250, 150];
+	s += `<path d="M${cx} ${cy}L${rx + 34} ${ry + 24}" class="fn sa" stroke-width="3" stroke-dasharray="10 8"/>`;
+	s += `<path d="${arc(150, 196, 236)}" class="fn sa" stroke-width="3"/><path d="${arc(186, 200, 232)}" class="fn sa" stroke-width="3"/>`;
+	// Touch: eight contact sectors, one bumped.
+	for (let k = 0; k < 8; k++) {
+		const a0 = ((k * 45 - 22.5 + 3) * Math.PI) / 180, a1 = ((k * 45 + 22.5 - 3) * Math.PI) / 180, r0 = 74, r1 = 92;
+		const P = (r, a) => `${f(cx + r * Math.cos(a))} ${f(cy + r * Math.sin(a))}`;
+		s += `<path d="M${P(r0, a0)}L${P(r1, a0)}A${r1} ${r1} 0 0 1 ${P(r1, a1)}L${P(r0, a1)}A${r0} ${r0} 0 0 0 ${P(r0, a0)}Z" ${k === 1 ? 'class="fa"' : `fill="none" stroke="${PAL.dark.muted}" stroke-width="2"`}/>`;
+	}
+	s += bot('amr', cx, cy, 0, 132);
+	// Labels.
+	s += label(cx + 300, cy + 10, 'camera 120°', 't', 'start', 28);
+	s += label(cx - 330, cy + 300, 'lidar ×32', 'a', 'start', 28);
+	s += label(cx + 150, 34, 'neighbors 240°', 'm', 'start', 28);
+	s += label(occluded[0] + 70, occluded[1] + 10, 'occluded', 'm', 'start', 28);
+	s += label(rx - 30, ry - 70, 'radio r, θ', 'a', 'middle', 28);
+	s += label(cx + 40, cy + 140, 'touch', 'a', 'start', 28);
+	s += '</svg>\n';
+	await cover('cover-sensors', 'sensors_cover.png', s);
+}
+
 console.log('written to', out);
