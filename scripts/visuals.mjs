@@ -500,7 +500,7 @@ ${frame(430, 150, 350, 180)}${grid(430, 150, 350, 180, 25)}
 // 8b. From one robot to a swarm: one humanoid learns long skills alone, robots join one by one and
 // insert interaction actions into their skills (their own actions stay), the swarm grows stage by
 // stage, and every stage gets its own fine-tuned model.
-const LAD_LABEL = 'From one robot to a swarm. One robot learns long skills alone from its own actions. Robots then join the swarm one by one and insert interaction actions into their skills while their own actions stay. The swarm grows stage by stage, 1, 5, 20 and 100 robots, with one fine-tuned model per stage.';
+const LAD_LABEL = 'From one robot to a swarm. One robot learns long skills alone from its own actions. Robots then join the swarm one by one and insert interaction actions into their skills while their own actions stay. The swarm grows stage by stage, 1, 5, 20 and 100 robots, with the model fine-tuned at every stage.';
 const LAD = [
 	{ n: '1', unit: 'robot', label: 'Learn alone', skill: 'ooooo' },
 	{ n: '5', unit: 'robots', label: 'Join one by one', skill: 'ooIooo' },
@@ -564,7 +564,7 @@ const ladLegend = (x, y, fs) =>
 		s += ladSkill(x, 282, st.skill, 18, 14, 4);
 	});
 	s += `<path d="M25 322H935" class="sl" stroke-width="1"/>` + ladLegend(25, 350, 15) +
-		`<text x="935" y="350" text-anchor="end" class="m mono" font-size="13">ONE FINE-TUNED MODEL PER STAGE</text>
+		`<text x="935" y="350" text-anchor="end" class="m mono" font-size="13">MODEL FINE-TUNED AT EVERY STAGE</text>
 </svg>
 `;
 	writeFileSync(join(out, 'workflow.svg'), s);
@@ -584,7 +584,7 @@ const ladLegend = (x, y, fs) =>
 	});
 	const ly = y0 + 4 * th + 3 * gap + 36;
 	s += `<path d="M24 ${ly - 22}H376" class="sl" stroke-width="1"/>` + ladLegend(24, ly, 15) +
-		`<text x="24" y="${ly + 28}" class="m mono" font-size="13">ONE FINE-TUNED MODEL PER STAGE</text>
+		`<text x="24" y="${ly + 28}" class="m mono" font-size="13">MODEL FINE-TUNED AT EVERY STAGE</text>
 </svg>
 `;
 	writeFileSync(join(out, 'workflow-tall.svg'), s);
