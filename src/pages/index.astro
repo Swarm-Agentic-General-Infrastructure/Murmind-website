@@ -167,7 +167,13 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 					</header>
 					<Visual name="skill-loop" tall class="panel-v wide" />
 					<a class="result" href={url('docs/examples/skills-finetune/')}><b>2x</b><span>deliveries with learned skills · 20 robots</span></a>
-					<p class="more"><a href={url('docs/concepts/skill-libraries/')}>Skill libraries →</a></p>
+					<a class="ladder" href={url('docs/guides/workflow/')} aria-label="From one robot to a swarm">
+						<Visual name="workflow" tall class="panel-v wide" />
+					</a>
+					<p class="more">
+						<a href={url('docs/concepts/skill-libraries/')}>Skill libraries →</a>
+						<a href={url('docs/guides/workflow/')}>From one robot to a swarm →</a>
+					</p>
 				</div>
 			</section>
 
@@ -567,6 +573,20 @@ const site = Astro.site ? new URL(url(''), Astro.site).href : undefined;
 	.more {
 		text-align: center;
 		margin: 26px 0 0;
+	}
+	.ladder {
+		display: block;
+		margin-top: 22px;
+		text-decoration: none;
+	}
+	.ladder:hover .panel-v {
+		border-color: var(--accent-line);
+	}
+	.more {
+		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 8px 28px;
 	}
 	.more a {
 		color: var(--accent-text);

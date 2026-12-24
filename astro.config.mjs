@@ -36,6 +36,10 @@ export default defineConfig({
 					],
 				},
 				{
+					label: 'Guides',
+					items: [{ label: 'From one robot to a swarm', slug: 'docs/guides/workflow' }],
+				},
+				{
 					label: 'Concepts',
 					items: [
 						{ label: 'World and physics', slug: 'docs/concepts/world' },

@@ -1,0 +1,46 @@
+---
+title: From one robot to a swarm
+description: Robots learn long skills alone, join the swarm one by one and add interaction to their skills. The swarm grows stage by stage to the target scale.
+---
+
+import Visual from '../../../../components/Visual.astro';
+
+The standard Murmind workflow. Robots first learn long skills alone, built from their own primitive actions. They then join the swarm one by one. In the swarm only interaction actions enter their skills and each robot's own core stays, so robots that already know their job build rapport with the others. The swarm grows stage by stage to the target scale, and every stage's skill library gets its own fine-tuned model.
+
+<Visual name="workflow" tall />
+
+Longer skills mean fewer model calls, so the swarm runs faster as it learns. In the [learned skills example](../../examples/skills-finetune/) model decisions per delivery fell from 103 to 41.
+
+## 1. Define the scene and a per-robot score
+
+Fix the world, the robot kinds, the resources, the target scale and a ladder of stages, such as 1, 5, 20 and 100 robots. The score counts what each robot achieves itself, such as seeds delivered per robot per minute, so selection has a signal from the first stage on. Give each robot room for several successes in one lifetime.
+
+In Murmind: a [scenario file](../../concepts/scenarios/) holds the world, the populations, the resources and the schedule. The score is a per-agent attribute, recorded per generation in `generations.jsonl`.
+
+## 2. Find the two kinds of primitives
+
+**Own actions** are what a robot needs alone. In foraging: `search_step`, `step_to`, `grab`, `carry_step`, `release`, with conditions such as holding a seed or seeing one. **Interaction actions** only mean something among others: head toward a neighbor that carries food, follow a neighbor, spread out, send a message, share a skill. Any action or condition whose outcome depends on other robots is an interaction.
+
+Each primitive is short, lasts a few seconds and ends in done or failed, and the model is offered it only when it applies. In Murmind: motion primitives are [Warp functions](../../concepts/skills/) run on the GPU, neighbors come from the [`Neighbors` sensor](../../concepts/sensors/) and the [observation](../../concepts/cognition/), and messages travel over the local channel.
+
+## 3. Learn long skills alone
+
+Many robots train in parallel, each alone: they neither see nor message each other, and the prompt mentions no neighbors. Only own actions are allowed. Frequent sequences that lead to success become longer skills, and skills that hit less often than the primitive they start with are dropped. The stage ends when the score levels off and each model call covers more simulated time.
+
+The result is a pool of different individuals, each with its own library, and a model fine-tuned on their decisions that led to quick success. In Murmind: the [skill library](../../concepts/skill-libraries/) operators `Summarize`, `Chain` and `Forget`, value-based forgetting with `SkillValue`, offspring that inherit and vary their parent's library under a [`Lifecycle`](../../concepts/ecology/) population policy, decisions labeled by later outcomes in [datasets](../../concepts/datasets/), and [fine-tuning](../../concepts/finetune/).
+
+## 4. Join one by one and add interaction
+
+A few robots from the pool start the swarm, and the rest join one at a time, each with its own library and model. Neighbor observation, messages and skill sharing switch on. Skills now change only by interaction: an interaction action inserted before or between steps, a condition on neighbors added to a step, or an earlier interaction removed. The robot's own steps stay.
+
+Interactions that pay off survive on value, the others are dropped, and the robots settle into tacit coordination. In Murmind: the scenario `schedule` spawns robots at set times, and [`SkillTransfer`](../../concepts/skill-libraries/#skills-passed-between-neighbors) passes skills between neighbors, chosen and accepted by their value.
+
+## 5. Grow stage by stage
+
+Each stage enlarges the swarm, typically three to five times. Newcomers are drawn from the pool of step 3 and carry only their own skills, like new hires. The swarm's rapport lives in the robots already there and reaches newcomers through observation and skill sharing, so every stage brings in fresh diversity.
+
+Repeat step 4 at every stage until the target scale. Track the score per robot, model calls and wall-clock speed, the spread of weak skills, diversity and division of labor. In Murmind: `LibraryAdapters` binds each stage's fine-tuned adapter to its library version, and every robot's requests go to the adapter of its own library.
+
+## 6. Freeze and test on fresh seeds
+
+Freeze the final libraries and models: nothing is learned, dropped, shared or trained. Compare the base model, learned skills, the fine-tuned model and both together on seeds never used in training, and report every run. The [learned skills example](../../examples/skills-finetune/) is such a test with 20 robots.

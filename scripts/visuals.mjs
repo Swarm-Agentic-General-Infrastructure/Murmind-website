@@ -497,6 +497,100 @@ ${frame(430, 150, 350, 180)}${grid(430, 150, 350, 180, 25)}
 }
 
 // ---------------------------------------------------------------------------------------------
+// 8b. From one robot to a swarm: one humanoid learns long skills alone, robots join one by one and
+// insert interaction actions into their skills (their own actions stay), the swarm grows stage by
+// stage, and every stage gets its own fine-tuned model.
+const LAD_LABEL = 'From one robot to a swarm. One robot learns long skills alone from its own actions. Robots then join the swarm one by one and insert interaction actions into their skills while their own actions stay. The swarm grows stage by stage, 1, 5, 20 and 100 robots, with one fine-tuned model per stage.';
+const LAD = [
+	{ n: '1', unit: 'robot', label: 'Learn alone', skill: 'ooooo' },
+	{ n: '5', unit: 'robots', label: 'Join one by one', skill: 'ooIooo' },
+	{ n: '20', unit: 'robots', label: 'Grow the swarm', skill: 'oIooIoo' },
+	{ n: '100', unit: 'robots', label: 'Target scale', skill: 'IoIooIoo' },
+];
+// A hex cluster of n top-view robots around (cx, cy), with links between near neighbors.
+const ladCluster = (n, cx, cy, pitch, size, s0, link = 0.6, op = 0.55) => {
+	rs(s0);
+	const pts = [];
+	for (let r = -12; r <= 12; r++) for (let c = -12; c <= 12; c++) {
+		const x = (c + (r & 1) * 0.5) * pitch, y = r * pitch * 0.87;
+		pts.push([x, y, Math.hypot(x, y * 1.15)]);
+	}
+	pts.sort((a, b) => a[2] - b[2]);
+	const use = pts.slice(0, n).map(([x, y]) => [cx + x + (rnd() - 0.5) * pitch * 0.3, cy + y + (rnd() - 0.5) * pitch * 0.3]);
+	let links = '';
+	use.forEach(([x, y], i) => use.forEach(([u, v], j) => {
+		if (j > i && Math.hypot(x - u, y - v) < pitch * 1.2 && rnd() < link) links += `M${f(x)} ${f(y)}L${f(u)} ${f(v)}`;
+	}));
+	let s = `<path d="${links}" class="sa" stroke-width="1" opacity="${op}"/>`;
+	use.forEach(([x, y], i) => (s += bot(rnd() < 0.55 ? 'humanoid' : 'dog', x, y, -0.4 + (rnd() - 0.5) * 0.8, size, i)));
+	return s;
+};
+const ladHuman = (cx, top, h, extra = '') => pic('robots/humanoid', f(cx - h * 0.45), top, f(h * 0.9), h, extra);
+// Tile contents in local coordinates, 190 x 180.
+const LAD_TILE = [
+	() => ladHuman(95, 10, 162),
+	(p) => {
+		let s = `<path d="M20 40H52" class="fn sa" stroke-width="1.8" stroke-dasharray="4 4" marker-end="url(#${p}-ah)"/>`;
+		s += ladHuman(30, 54, 82);
+		[[110, 12], [152, 12], [92, 64], [136, 64]].forEach(([x, t]) => (s += ladHuman(x, t + 18, 82)));
+		return s;
+	},
+	() => ladCluster(20, 95, 92, 36, 34, 5),
+	() => ladCluster(100, 95, 90, 16.5, 17, 8, 0.3, 0.4),
+];
+const ladTile = (p, i) => frame(0, 0, 190, 180) + grid(0, 0, 190, 180, 20) + LAD_TILE[i](p);
+const ladSkill = (x, y, pat, w, h, gap) => {
+	let s = '';
+	[...pat].forEach((c, k) => {
+		const bx = f(x + k * (w + gap));
+		s += c === 'I' ? `<rect x="${bx}" y="${y}" width="${w}" height="${h}" class="fa"/>` : `<rect x="${bx}" y="${y}" width="${w}" height="${h}" class="fn sa" stroke-width="1.6"/>`;
+	});
+	return s;
+};
+const ladSkillW = (pat, w, gap) => pat.length * w + (pat.length - 1) * gap;
+const ladLegend = (x, y, fs) =>
+	`<rect x="${x}" y="${y - 11}" width="16" height="12" class="fn sa" stroke-width="1.6"/><text x="${x + 24}" y="${y}" class="m" font-size="${fs}">own actions</text>` +
+	`<rect x="${x + 24 + fs * 6.2}" y="${y - 11}" width="16" height="12" class="fa"/><text x="${f(x + 48 + fs * 6.2)}" y="${y}" class="m" font-size="${fs}">interaction actions</text>`;
+{
+	const p = 'mv-lad';
+	let s = head(p, 960, 370, LAD_LABEL) + arrowDef(p);
+	const xs = [25, 265, 505, 745];
+	LAD.forEach((st, i) => {
+		const x = xs[i];
+		s += `<text x="${x}" y="38" font-size="30"><tspan class="t b" letter-spacing="-1">${st.n}</tspan><tspan class="m" font-size="15" dx="8">${st.unit}</tspan></text>`;
+		s += `<g transform="translate(${x} 54)">${ladTile(p, i)}</g>`;
+		if (i < 3) s += `<line x1="${x + 198}" y1="144" x2="${xs[i + 1] - 10}" y2="144" class="sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>`;
+		s += `<text x="${x}" y="266" class="t b" font-size="18">${st.label}</text>`;
+		s += ladSkill(x, 282, st.skill, 18, 14, 4);
+	});
+	s += `<path d="M25 322H935" class="sl" stroke-width="1"/>` + ladLegend(25, 350, 15) +
+		`<text x="935" y="350" text-anchor="end" class="m mono" font-size="13">ONE FINE-TUNED MODEL PER STAGE</text>
+</svg>
+`;
+	writeFileSync(join(out, 'workflow.svg'), s);
+}
+{
+	const p = 'mv-lad-t';
+	const k = 0.8, th = 180 * k, gap = 40, y0 = 16;
+	let s = head(p, 400, 780, LAD_LABEL) + arrowDef(p);
+	LAD.forEach((st, i) => {
+		const y = y0 + i * (th + gap), tx = 24;
+		s += `<g transform="translate(${tx} ${y}) scale(${k})">${ladTile(p, i)}</g>`;
+		const x = tx + 190 * k + 22;
+		s += `<text x="${x}" y="${y + 40}" font-size="30"><tspan class="t b" letter-spacing="-1">${st.n}</tspan><tspan class="m" font-size="15" dx="8">${st.unit}</tspan></text>`;
+		s += `<text x="${x}" y="${y + 72}" class="t b" font-size="18">${st.label}</text>`;
+		s += ladSkill(x, y + 90, st.skill, 14, 12, 3);
+		if (i < 3) s += `<line x1="${tx + 95 * k}" y1="${y + th + 6}" x2="${tx + 95 * k}" y2="${y + th + gap - 8}" class="sa flow" stroke-width="2" marker-end="url(#${p}-ah)"/>`;
+	});
+	const ly = y0 + 4 * th + 3 * gap + 36;
+	s += `<path d="M24 ${ly - 22}H376" class="sl" stroke-width="1"/>` + ladLegend(24, ly, 15) +
+		`<text x="24" y="${ly + 28}" class="m mono" font-size="13">ONE FINE-TUNED MODEL PER STAGE</text>
+</svg>
+`;
+	writeFileSync(join(out, 'workflow-tall.svg'), s);
+}
+
+// ---------------------------------------------------------------------------------------------
 // 9. Flagship result: deliveries per robot per minute of the four frozen test arms, a dot per seed.
 // Data: src/data/flagship.json.
 {
