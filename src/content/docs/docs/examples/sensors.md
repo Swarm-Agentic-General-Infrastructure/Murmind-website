@@ -34,14 +34,14 @@ odometry error after 30 s: 1.41 m over 6.9 m traveled
 
 | Sensor | Outputs per agent | Cost per reading, 100,000 agents on an A100 |
 |---|---|---|
-| `Contact` | force in 8 body sectors, bump flag | collected in the physics contact pass, under 2% of a physics tick |
-| `Lidar` | 32 ranges up to 8 m | 6.5 ms |
-| `Neighbors` with fov and occlusion | ids, range, bearing, relative heading | 6 ms |
-| `RangeBearing` | up to 8 messages of 4 floats, with range and bearing | 1.5 ms |
-| `SemanticCamera` | up to 8 visible robots and obstacles, nearest first | 24 ms |
-| `Proprioception` | odometry, velocity, gyro, acceleration, own attributes | 0.1 ms |
+| `Contact` | force in 8 body sectors, bump flag | collected in the physics contact pass |
+| `Lidar` | 32 ranges up to 8 m | 0.64 ms |
+| `Neighbors` with fov and occlusion | ids, range, bearing, relative heading | 0.65 ms |
+| `RangeBearing` | up to 8 messages of 4 floats, with range and bearing | 0.61 ms |
+| `SemanticCamera` | up to 8 visible robots and obstacles, nearest first | 2.6 ms |
+| `Proprioception` | odometry, velocity, gyro, acceleration, own attributes | 0.02 ms |
 
-A skill period of the plain swarm (10 physics ticks) took about 70 ms at this size on the same (shared) GPU, so a sensor that reads every period adds 0 to 10 percent, and the camera is meant to be read at a low rate, for example when a model agent wakes. Every sensor has a rate, Gaussian noise and a dropout probability. Noise is drawn from a random stream seeded by the world seed, the sensor name and the reading count, so runs are reproducible.
+The camera is meant to be read at a low rate, for example when a model agent wakes. Every sensor has a rate, Gaussian noise and a dropout probability. Noise is drawn from a random stream seeded by the world seed, the sensor name and the reading count, so runs are reproducible.
 
 ## Fields and images
 
@@ -65,7 +65,7 @@ python examples/sensors/vlm_camera.py --server http://localhost:8000/v1 --model 
 | `ImageCamera` 32 x 32, on demand | an image per woken robot | 0.11 ms per image, rendered in batches (11 ms for 100) |
 | `ImageCamera` 32 x 32, `on_demand=False` | an image for every robot | 1.1 s per reading |
 
-A skill period of the plain swarm (10 physics ticks) took about 85 ms at this size on the same CPU.
+A skill period of the plain swarm (10 physics ticks) took about 16 ms at this size on the same CPU.
 
 Every built-in sensor has `describe(i)`, which turns one agent's reading into plain dicts for a prompt (`Cognition(sensors={"lidar": lidar.describe})`, or `observe_sensors` in a scenario file); agent and object ids in it become local handles. `murmind.sensors.observation(world, ["lidar.ranges", "image.image"], ids)` gathers outputs into one float matrix, with images scaled to 0..1.
 

@@ -26,7 +26,7 @@ The same task is a benchmark: `python -m murmind.bench run transport --set n=100
 | 3 | 30 | 128 | 21% |
 | 4 | 19 | 177 | 20% |
 
-About 4 to 5 times real time on one shared A100.
+About 12 times real time on one shared A100.
 
 ## API
 

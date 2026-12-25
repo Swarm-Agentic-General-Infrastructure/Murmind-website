@@ -32,7 +32,7 @@ cam = world.add_sensor(ImageCamera(size=(48, 48)), agents=ids)  # images for vis
 | `HomeVector` | `home_vector` | estimated position relative to home by path integration, distance and bearing home |
 | `ImageCamera` | `image_camera` | a small top-down image around the agent, heading up |
 
-Measured cost per reading with 100,000 agents on an A100: lidar 6.5 ms, neighbors with field of view and occlusion 6 ms, range and bearing 1.5 ms, semantic camera 24 ms, proprioception 0.1 ms. Contact is collected in the physics contact pass.
+Measured cost per reading with 100,000 agents on an A100: lidar 0.64 ms, neighbors with field of view and occlusion 0.65 ms, range and bearing 0.61 ms, semantic camera 2.6 ms, proprioception 0.02 ms. Contact is collected in the physics contact pass.
 
 ## Fields
 
