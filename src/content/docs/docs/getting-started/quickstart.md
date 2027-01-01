@@ -70,7 +70,7 @@ See [models](../../concepts/models/) for formatters, parsers, fast mode and swit
 A scenario file describes a whole experiment. The repository ships the flocking example as one:
 
 ```bash
-pip install -e ".[yaml]"
+pip install -e ".[yaml]"    # in a clone of the repository, which holds the example files
 murmind validate examples/scenarios/flocking.yaml
 murmind run examples/scenarios/flocking.yaml --set vars.n=2000 --out runs/flocking   # --set world.device=cpu without a GPU
 ```
@@ -80,7 +80,7 @@ murmind run examples/scenarios/flocking.yaml --set vars.n=2000 --out runs/flocki
 ## Watch it
 
 ```bash
-pip install -e ".[viz]"
+pip install "murmind[viz]"
 murmind viz render runs/flocking/run.mrec --out flocking.mp4   # top-down video
 murmind viz replay runs/flocking/run.mrec                      # Rerun desktop viewer
 ```

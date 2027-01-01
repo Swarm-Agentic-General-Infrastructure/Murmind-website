@@ -3,7 +3,7 @@ title: Scenarios and CLI
 description: A whole experiment in one YAML or JSON file, run, swept and summarized from the murmind command.
 ---
 
-A scenario file describes an experiment: the world, the environment (scene, obstacles, resources, fields), objects and regions, world extensions, the agent groups (count, body, placement, initial skill, sensors, controller), skills and playbooks, cognition (backends, latency, channel, wake events), which agents use which model, ecology and evolution, per-agent skill libraries and generations, timed changes to the world, the metrics to log, recording, checkpoints, failures, duration and outputs. Several populations of one scenario run side by side in one process. Everything that has a registry name is referred to by that name, so a third-party plugin listed under `plugins` works without code changes. Files are YAML (`pip install -e ".[yaml]"`) or JSON.
+A scenario file describes an experiment: the world, the environment (scene, obstacles, resources, fields), objects and regions, world extensions, the agent groups (count, body, placement, initial skill, sensors, controller), skills and playbooks, cognition (backends, latency, channel, wake events), which agents use which model, ecology and evolution, per-agent skill libraries and generations, timed changes to the world, the metrics to log, recording, checkpoints, failures, duration and outputs. Several populations of one scenario run side by side in one process. Everything that has a registry name is referred to by that name, so a third-party plugin listed under `plugins` works without code changes. Files are YAML (`pip install "murmind[yaml]"`) or JSON.
 
 ```yaml
 name: flocking

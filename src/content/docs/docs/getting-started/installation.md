@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Install Murmind from source, with the optional extras you need.
+description: Install Murmind from PyPI or from source, with the optional extras you need.
 ---
 
 ## Requirements
@@ -10,17 +10,26 @@ description: Install Murmind from source, with the optional extras you need.
 
 The core depends only on `warp-lang` and `numpy`.
 
+## Install
+
+```bash
+pip install murmind
+pip install "murmind[yaml,viz]"    # with scenario files in YAML and videos
+```
+
 ## Install from source
+
+For the examples, the tests or changes to Murmind itself:
 
 ```bash
 git clone https://github.com/Swarm-Agentic-General-Infrastructure/Murmind.git
 cd Murmind
-pip install -e .
+pip install -e ".[yaml,viz]"
 ```
 
 ## Optional extras
 
-Install what you need, for example `pip install -e ".[yaml,viz]"`.
+Install what you need, for example `pip install "murmind[yaml,viz]"` (or `pip install -e ".[yaml,viz]"` from source).
 
 | Extra | Installs | For |
 |---|---|---|

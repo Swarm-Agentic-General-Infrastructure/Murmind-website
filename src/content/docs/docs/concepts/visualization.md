@@ -26,7 +26,7 @@ frame = r.frame(0)                               # field arrays of one frame
 
 ## Top-down video
 
-`murmind.viz` is optional: `pip install -e ".[viz]"` (Pillow, SciPy and rerun-sdk; ffmpeg for MP4 and GIF).
+`murmind.viz` is optional: `pip install "murmind[viz]"` (Pillow, SciPy and rerun-sdk; ffmpeg for MP4 and GIF).
 
 ```bash
 python -m murmind.viz render run.mrec --out run.mp4                          # whole run, colored by cluster

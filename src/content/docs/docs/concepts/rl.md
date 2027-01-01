@@ -48,6 +48,6 @@ With a skill choice, arguments are the given ones (`Choices` also takes `(name, 
 
 `env.observation_space` and `env.action_space` (per agent) are gymnasium spaces when gymnasium is installed (Box, or Discrete for a skill choice), and plain dicts otherwise.
 
-With PyTorch installed (`pip install -e ".[rl]"`), `backend="torch"` returns CUDA tensors that share memory with the world where possible and takes tensors as actions. `VecSwarmEnv` runs K independent worlds side by side, and `ParallelSwarmEnv` gives a PettingZoo-parallel-style view with dicts keyed by agent name.
+With PyTorch installed (`pip install "murmind[rl]"`), `backend="torch"` returns CUDA tensors that share memory with the world where possible and takes tensors as actions. `VecSwarmEnv` runs K independent worlds side by side, and `ParallelSwarmEnv` gives a PettingZoo-parallel-style view with dicts keyed by agent name.
 
 A trained policy becomes a skill that models and rules call by name: see [learned skills](../learned-skills/) and the [learning example](../../examples/rl/).

@@ -3,7 +3,7 @@ title: Export to OpenUSD
 description: Turn a recording into an OpenUSD stage for Isaac Sim, Omniverse, Blender, Houdini or usdview.
 ---
 
-For photoreal renders, export a recording to OpenUSD and render it in a USD-capable tool such as Isaac Sim. The export needs `usd-core` (`pip install -e ".[usd]"`).
+For photoreal renders, export a recording to OpenUSD and render it in a USD-capable tool such as Isaac Sim. The export needs `usd-core` (`pip install "murmind[usd]"`).
 
 ```bash
 python -m murmind.export run.mrec --usd run.usd                 # also .usdc or .usda
