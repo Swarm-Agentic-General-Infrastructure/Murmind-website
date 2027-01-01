@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Install Murmind from PyPI or from source, with the optional extras you need.
+description: Install Murmind with pip, with the optional extras you need.
 ---
 
 ## Requirements
@@ -17,19 +17,18 @@ pip install murmind
 pip install "murmind[yaml,viz]"    # with scenario files in YAML and videos
 ```
 
-## Install from source
+## Example files
 
-For the examples, the tests or changes to Murmind itself:
+The example scripts and scenario files are in the repository:
 
 ```bash
 git clone https://github.com/Swarm-Agentic-General-Infrastructure/Murmind.git
 cd Murmind
-pip install -e ".[yaml,viz]"
 ```
 
 ## Optional extras
 
-Install what you need, for example `pip install "murmind[yaml,viz]"` (or `pip install -e ".[yaml,viz]"` from source).
+Install what you need, for example `pip install "murmind[yaml,viz]"`.
 
 | Extra | Installs | For |
 |---|---|---|
@@ -51,8 +50,10 @@ murmind schema    # the scenario file reference
 
 ## Run the tests
 
+In the repository:
+
 ```bash
-pip install -e ".[test]"
+pip install "murmind[test]"
 pytest              # fast tests on the CPU
 pytest -m slow      # checkpoint round trips and reproducibility of the examples
 pytest -m gpu       # tests that need CUDA

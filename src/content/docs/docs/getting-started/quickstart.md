@@ -70,7 +70,8 @@ See [models](../../concepts/models/) for formatters, parsers, fast mode and swit
 A scenario file describes a whole experiment. The repository ships the flocking example as one:
 
 ```bash
-pip install -e ".[yaml]"    # in a clone of the repository, which holds the example files
+pip install "murmind[yaml]"
+git clone https://github.com/Swarm-Agentic-General-Infrastructure/Murmind.git && cd Murmind   # the example files
 murmind validate examples/scenarios/flocking.yaml
 murmind run examples/scenarios/flocking.yaml --set vars.n=2000 --out runs/flocking   # --set world.device=cpu without a GPU
 ```
