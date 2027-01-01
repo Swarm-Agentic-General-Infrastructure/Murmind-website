@@ -36,6 +36,16 @@ export default defineConfig({
 					],
 				},
 				{
+					label: 'Tutorials',
+					items: [
+						{ label: '1. Build a world', slug: 'docs/tutorials/world' },
+						{ label: '2. Watch as you build', slug: 'docs/tutorials/watch' },
+						{ label: '3. Write a controller', slug: 'docs/tutorials/controller' },
+						{ label: '4. Write a skill', slug: 'docs/tutorials/skill' },
+						{ label: '5. Collective transport', slug: 'docs/tutorials/transport' },
+					],
+				},
+				{
 					label: 'Guides',
 					items: [{ label: 'From one robot to a swarm', slug: 'docs/guides/workflow' }],
 				},

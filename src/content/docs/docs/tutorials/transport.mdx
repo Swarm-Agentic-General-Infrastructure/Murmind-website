@@ -1,0 +1,151 @@
+---
+title: 5. Collective transport, end to end
+description: Six robots carry three heavy discs home. Objects, an object sensor, a custom event, a controller, a delivery metric, and a layer of your own in the video.
+---
+
+import Clip from '../../../../components/Clip.astro';
+
+This tutorial puts the pieces together. Three discs are so heavy that a disc moves only when three robots pull it. Six robots start on the left and see discs within 3 m. They cannot talk: a robot only sees how many robots hold each disc.
+
+## World, discs and a sensor
+
+```python
+import numpy as np
+from murmind import AgentSpec, Recorder, World, WorldConfig
+from murmind.agents import Decision, RuleController, SkillCall
+from murmind.cognition import Cognition, CognitionConfig
+from murmind.records import DecisionLog
+from murmind.sensors.objects import ObjectSensor
+from murmind.viz import Captions, Layer, render
+
+rng = np.random.default_rng(1)
+half, goal, speed = 4.0, 1.0, 0.5
+pos = np.c_[rng.uniform(-3.5, -2.0, 6), rng.uniform(-3.5, 3.5, 6)]        # 6 robots on the left
+world = World(WorldConfig(half_size=half, seed=1, device="cpu"), AgentSpec(pos=pos, radius=0.15))
+
+# Discs so heavy that they move only when 3 robots pull: friction is set from the robots' drive force.
+f_robot = world.cfg.k_drive * speed
+friction = 2.5 * f_robot / (4.0 * 9.81)
+world.add_objects(np.array([[2.5, 2.5], [2.5, -2.5], [-0.5, 3.0]]), radius=0.4, mass=4.0, friction=friction)
+sensor = world.add_sensor(ObjectSensor(k=4, max_range=3.0))                # each robot sees discs within 3 m
+```
+
+With objects in the world, robots get the skills `grasp`, `release`, `push`, `carry_to` and `carry_with`. A robot that grasps a disc holds it, and the disc moves with the summed pull of its holders against ground friction. `ObjectSensor` gives each robot the nearest discs in range: a local handle such as `object:0`, range, bearing, size, how many robots hold it and whether this robot is one of them.
+
+## The controller
+
+```python
+def robot(agent, event, obs):
+    """Join the disc with most holders (below 3); pull it home once 3 hold it; look around when none is seen."""
+    seen = obs.sensors["objects"]
+    mine = next((o for o in seen if o["held_by_me"]), None)
+    if mine:
+        if mine["holders"] >= 3:
+            return Decision([SkillCall("carry_to", {"x": 0.0, "y": 0.0, "tolerance": 0.3})])
+        return Decision([SkillCall("stop")])                              # hold on and wait for help
+    free = [o for o in seen if o["holders"] < 3]
+    if free:
+        best = max(free, key=lambda o: (o["holders"], -o["range"]))
+        return Decision([SkillCall("grasp", {"target": best["object"]})])
+    x, y = rng.uniform(-3, 3, 2)
+    return Decision([SkillCall("navigate_to", {"x": float(x), "y": float(y)})])
+
+
+cog = Cognition(world, [(np.arange(6), RuleController(robot))], CognitionConfig(heartbeat=5.0),
+                max_speed=speed, sensors={"objects": sensor.describe}, log=DecisionLog("transport.jsonl"),
+                skill_defaults={"grasp": {"speed": speed}, "carry_to": {"speed": speed}})
+```
+
+`sensors={"objects": sensor.describe}` puts the sensor's reading into every observation. The handles it gives are valid for that decision only, so a robot cannot track a disc by a global id.
+
+## A custom event
+
+A robot that holds a disc and waits should act as soon as help arrives, not at its next heartbeat. An event source is a function of the time that returns which robots to wake and why. This one wakes the holders of a disc whenever the number of its holders changes:
+
+```python
+last = np.zeros(3, int)
+
+
+def holders_changed(now):
+    global last
+    s = world.objects.state()
+    count = (s["held_count"][:3] * s["alive"][:3]).astype(int)                 # holders of discs 0-2
+    changed = np.flatnonzero(count != last)
+    last = count
+    who = np.flatnonzero(np.isin(world.objects.held.numpy(), changed))
+    return [(who, {"event": "holders"})] if len(who) else []
+
+
+cog.add_event_source(holders_changed)
+```
+
+## Run and measure
+
+The run loop checks every 0.2 s whether a disc center is inside the goal, counts it as delivered and removes it:
+
+```python
+rec = Recorder(world, "transport.mrec", fps=10)
+delivered = []
+while world.time < 180.0 and len(delivered) < 3:
+    world.step(world.cfg.physics_hz // 5)                                 # check every 0.2 s
+    done = world.objects.inside(np.zeros(2), goal)                          # disc centers inside the goal
+    if len(done):
+        delivered += [(int(o), round(world.time, 1)) for o in done]
+        world.remove_objects(done)
+rec.close()
+cog.close()
+print(f"delivered {len(delivered)}/3: {delivered}; {cog.stats['decisions']} decisions")
+```
+
+```text
+delivered 3/3: [(2, 42.4), (0, 97.0), (1, 156.6)]; 209 decisions
+```
+
+## A layer of your own
+
+The renderer draws agents, objects, trails and captions. Anything else is a small class with a `draw` method that paints on the canvas in world meters. Here it marks the goal:
+
+```python
+class Goal(Layer):
+    """A layer of your own: anything drawn with the canvas, in meters."""
+
+    def draw(self, ctx):
+        ctx.canvas.discs(np.zeros((1, 2)), goal, (90, 170, 100), alpha=0.35)
+
+
+render("transport.mrec", "transport.mp4", color="#4aa3df", trails=6, every=2, size=520,
+       extra=[Goal(), Captions("transport.jsonl", max_items=3)])
+```
+
+<figure>
+	<Clip name="tut-transport" alt="Six robots carry three heavy discs to a goal in the middle" width={540} height={576} autoplay />
+	<figcaption>Robots gather at a disc, wait until three hold it and pull it into the green goal. Red discs are held. Captions show the latest skill call of up to three robots.</figcaption>
+</figure>
+
+## A model in place of the rules
+
+Only the controller changes. A function that writes the observation as text becomes the prompt, and the skills on offer are the tool names:
+
+```python
+from murmind.models import JsonParser, ModelController, make_backend
+
+def prompt(agent, event, obs):
+    seen = obs.sensors["objects"]
+    lines = [f"time: {obs.time:.0f} s", f"event: {event.kind.name.lower()}", f"you: at {obs.position}"]
+    lines += [f"{o['object']} at {o['range']:.1f} m, bearing {o['bearing_deg']:.0f} deg, held by {o['holders']}"
+              + (" (yours)" if o["held_by_me"] else "") for o in seen] or ["no disc in sight"]
+    return "\n".join(lines)
+
+backend = make_backend("openai", servers=["http://127.0.0.1:8000/v1"], model="Qwen/Qwen3-8B",
+                       system="You control one of 6 robots. Bring 3 heavy discs into the goal at (0, 0) ...")
+model = ModelController(backend, prompt, parse=JsonParser(schema=True))
+cog = Cognition(world, [(np.arange(6), model)], ..., offer=lambda a, o, e: ["grasp", "carry_to", "release", "navigate_to", "stop"])
+```
+
+`JsonParser(schema=True)` asks the server for answers that follow the schema of the offered skills. The decision log then holds every prompt and answer, ready to become a [dataset](../../concepts/datasets/) for [fine-tuning](../../concepts/finetune/).
+
+## Where to go next
+
+- [From one robot to a swarm](../../guides/workflow/): skills learned alone, robots joining one by one, and growth stage by stage.
+- [Skill learning](../../concepts/skill-learning/): the swarm summarizes new skills from its own decisions.
+- [Examples](../../examples/flocking/): large flocks, warehouses, evolution, skill learning and fine-tuning.

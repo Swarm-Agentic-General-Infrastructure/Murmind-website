@@ -87,6 +87,7 @@ murmind viz replay runs/flocking/run.mrec                      # Rerun desktop v
 
 ## Next steps
 
+- Follow the [tutorials](../../tutorials/world/): build a world, watch it as you build, write a controller and a skill, and run a collective transport task end to end.
 - Write [a skill of your own](../../concepts/skills/).
 - Give every robot a [skill library](../../concepts/skill-libraries/) that evolves.
 - Browse the [examples](../../examples/flocking/).

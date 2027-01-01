@@ -1,0 +1,107 @@
+---
+title: 1. Build a world
+description: An arena with a wall and a door, two kinds of robots, objects to carry later, recorded and rendered in a few lines.
+---
+
+import Clip from '../../../../components/Clip.astro';
+
+This tutorial builds a small world on the CPU, runs it for a minute and turns the recording into a video. Every tutorial in this series runs on a laptop in seconds. Put `device="cuda:0"` in place of `"cpu"` on an NVIDIA GPU.
+
+```bash
+pip install "murmind[yaml,viz]"
+```
+
+## The world in Python
+
+A world is an arena, a set of agents, optional obstacles and optional objects. Each agent runs a skill, and its parameters can differ from agent to agent.
+
+```python
+import numpy as np
+from murmind import AgentSpec, Recorder, World, WorldConfig
+from murmind.environment import Environment
+
+half = 10.0                                             # arena [-10, 10] m on both axes, walled
+walls = Environment(boxes=[[-2.0, -10.0, -1.0, -2.0],   # two boxes, xmin ymin xmax ymax
+                           [-2.0, 2.0, -1.0, 10.0]])    # leave a door at y in (-2, 2)
+
+rng = np.random.default_rng(0)
+n = 60
+pos = np.c_[rng.uniform(-9.5, -3.0, n), rng.uniform(-9.0, 9.0, n)]   # everybody starts left of the wall
+kind = np.r_[np.zeros(40, int), np.ones(20, int)]                  # 40 flockers, 20 movers
+agents = AgentSpec(pos=pos, radius=0.15, k_nearest=7, sense_radius=3.0, type_id=kind)
+
+world = World(WorldConfig(half_size=half, seed=0, device="cpu"), agents, walls)   # device="cuda:0" on a GPU
+world.add_objects(np.array([[6.0, 6.0], [6.0, -6.0]]), radius=0.5, mass=4.0)      # two discs to carry later
+
+world.set_skill(np.flatnonzero(kind == 0), "flock", {"speed": 0.5})
+world.set_skill(np.flatnonzero(kind == 1), "navigate", {"x": 5.0, "y": 0.0, "speed": 0.6})
+
+rec = Recorder(world, "t1.mrec", fps=10)
+for _ in range(6):
+    world.step(int(10 * world.cfg.physics_hz))          # 10 simulated seconds
+    print(f"t = {world.time:4.0f} s   movers past the wall: {(world.pos.numpy()[kind == 1, 0] > -1).sum()}/20")
+rec.close()
+```
+
+```text
+t =   10 s   movers past the wall: 3/20
+t =   20 s   movers past the wall: 12/20
+t =   30 s   movers past the wall: 19/20
+t =   40 s   movers past the wall: 20/20
+```
+
+- `AgentSpec` holds one value per agent: position, radius, mass, sensing range, the number of neighbors each one tracks, and a type.
+- `Environment(boxes=...)` adds axis-aligned obstacles that agents collide with. Boxes can be switched on and off during a run.
+- `world.add_objects` adds discs or boxes that agents can push, grasp and carry (tutorial 5).
+- `world.set_skill(ids, skill, params)` starts a skill on a set of agents. `navigate` drives straight to a point, `flock` moves with the neighbors. [Skills](../../concepts/skills/) lists the built-in ones.
+- `world.step(ticks)` advances the physics (500 ticks per simulated second by default). The whole run, 60 simulated seconds, takes about one second on a laptop CPU.
+
+## Watch it
+
+The recording holds every frame. Render it to a video, or to one image:
+
+```bash
+murmind viz render t1.mrec --out t1.mp4 --color type --trails 8 --every 2
+murmind viz render t1.mrec --out t1.png --color type --at 30
+```
+
+<figure>
+	<Clip name="tut-world" alt="Flockers and movers pass a door in a wall" width={498} height={530} autoplay />
+	<figcaption>Orange robots run `navigate` to (5, 0), blue ones `flock`. The flockers follow the movers through the door. Yellow discs are objects.</figcaption>
+</figure>
+
+## The same world as a scenario file
+
+A scenario file describes the same experiment without code. It can be validated, run from the command line, swept over parameters and shared.
+
+```yaml
+# murmind run t1_world.yaml --out runs/t1
+name: door
+seed: 0
+world: {half_size: 10.0, device: cpu}               # cuda:0 on a GPU
+environment:
+  boxes: [[-2.0, -10.0, -1.0, -2.0], [-2.0, 2.0, -1.0, 10.0]]    # a wall with a door at y in (-2, 2)
+agents:
+  - name: flockers
+    count: 40
+    placement: {shape: uniform, box: [-9.5, -9.0, -3.0, 9.0]}
+    skill: {name: flock, params: {speed: 0.5}}
+  - name: movers
+    count: 20
+    placement: {shape: uniform, box: [-9.5, -9.0, -3.0, 9.0]}
+    skill: {name: navigate, params: {x: 5.0, y: 0.0, speed: 0.6}}
+objects:
+  - {name: discs, count: 2, radius: 0.5, mass: 4.0, placement: {shape: points, points: [[6.0, 6.0], [6.0, -6.0]]}}
+duration: 60
+record: {fps: 10}
+```
+
+```bash
+murmind validate t1_world.yaml     # ok: door: 60 agents in 2 group(s), 60 s, world half_size 10.0
+murmind run t1_world.yaml --out runs/t1
+murmind viz render runs/t1/run.mrec --out t1.mp4 --color type
+```
+
+`run` writes `metrics.jsonl` (collective metrics every second), `result.json`, `scenario.json` and the recording `run.mrec`. `murmind schema` prints every key a scenario file accepts, and [Scenarios and CLI](../../concepts/scenarios/) explains them.
+
+Next: [watch as you build](../watch/).

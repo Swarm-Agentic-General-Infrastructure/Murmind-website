@@ -1,0 +1,106 @@
+---
+title: 4. Write a skill
+description: One Warp function becomes a skill that runs on the GPU for every robot that calls it, with a validator and a tool description for models.
+---
+
+import Clip from '../../../../components/Clip.astro';
+
+In [tutorial 3](../controller/) the controller steered robots through the door with two waypoints, so each robot needed a decision for each leg. Here the same behavior becomes one skill, `pass_door`, that a controller or a model calls once. The skill runs on its own until the robot is past the wall, and then wakes the controller.
+
+## The skill
+
+A skill is a Warp function that turns a robot's local situation into a desired velocity and a status. Registering it is enough. Murmind compiles it into a kernel, runs it for every robot that has it as its current skill, checks calls against the declared parameters and describes it to models.
+
+```python
+import json
+import numpy as np
+import warp as wp
+import murmind
+from murmind import skillkit
+from murmind.agents import Decision, RuleController, SkillCall
+from murmind.skillkit import DONE, RUNNING, Param, Params, SkillContext, safe_normalize
+
+
+@murmind.skill(
+    name="pass_door",
+    params={"wall_x": (-100.0, 100.0, 0.0), "door_y": (-100.0, 100.0, 0.0), "width": (0.2, 10.0, 1.0),
+            "speed": Param(0.0, "max_speed", 0.5, kind="speed")},
+    inputs=["neighbors"],
+    description="Go through the door at (wall_x, door_y) of a wall along x = wall_x, lining up in front of it first; "
+                "done once past the wall.",
+)
+def pass_door(i: int, ctx: SkillContext, p: Params):
+    pos = ctx.pos[i]
+    if pos[0] > p.wall_x + 1.0:                          # past the wall: done, the controller is woken
+        return wp.vec3(0.0, 0.0, 0.0), DONE
+    aim = wp.vec3(p.wall_x + 1.5, p.door_y, 0.0)         # through the door ...
+    if pos[0] < p.wall_x - 0.7 and wp.abs(pos[1] - p.door_y) > 0.3 * p.width:
+        aim = wp.vec3(p.wall_x - 1.1, p.door_y, 0.0)     # ... after lining up in front of it
+    v = safe_normalize(aim - pos, ctx.heading[i])
+    base = i * ctx.capacity
+    for m in range(ctx.nbr_count[i]):                    # keep clear of the robots around
+        d = ctx.nbr_dist[base + m]
+        if d < 0.4 and d > 1.0e-6:
+            v = v + 0.15 * (pos - ctx.pos[ctx.nbr[base + m]]) / (d * d)
+    return p.speed * safe_normalize(v, ctx.heading[i]), RUNNING
+```
+
+- `params` declares each parameter as `(low, high, default)` or a `Param`. A bound may name the robot's context, such as `"max_speed"` or `"half_size"`. The function reads them as `p.wall_x`, `p.speed`, ...
+- `inputs` declares what else the skill reads. `"neighbors"` fills the neighbor list in `ctx` (ids, distances, count), limited to what each robot senses. Fields (`"field:<name>"`) and sensor outputs (`"sensor:lidar.ranges"`) are declared the same way.
+- The function returns the desired velocity and `RUNNING`, `DONE` or `FAILED`. The physics tracks the velocity with the robot's turn rate and drive force. `DONE` and `FAILED` end the skill and wake the controller.
+
+## What a model sees
+
+```python
+print(json.dumps(skillkit.skill_schemas(["pass_door"], half_size=10.0, max_speed=0.6)[0]))
+```
+
+```json
+{"name": "pass_door",
+ "description": "Go through the door at (wall_x, door_y) of a wall along x = wall_x, lining up in front of it first; done once past the wall.",
+ "parameters": {"type": "object", "properties": {
+   "wall_x": {"type": "number", "minimum": -100.0, "maximum": 100.0, "default": 0.0},
+   "door_y": {"type": "number", "minimum": -100.0, "maximum": 100.0, "default": 0.0},
+   "width": {"type": "number", "minimum": 0.2, "maximum": 10.0, "default": 1.0},
+   "speed": {"type": "number", "minimum": 0.0, "maximum": 0.6, "default": 0.5}},
+  "required": [], "additionalProperties": false}}
+```
+
+The same schema drives constrained decoding and the validator. A model's call with `speed` 2 is rejected before it reaches the robot, and the robot's next observation carries the error `argument 'speed'=2 is out of range [0, 0.6]`.
+
+## Use it
+
+With the world and the runner of tutorial 3, a controller now needs one call to get a robot through the door:
+
+```python
+from t3_controller import rule as waypoints, run          # the world, runner and controller of tutorial 3
+
+
+def rule(agent, event, obs):
+    x, y = obs.position
+    if (x - 5.0) ** 2 + y ** 2 < 1.0:
+        return Decision([SkillCall("stop")])
+    if x < -1.0:
+        return Decision([SkillCall("pass_door", {"wall_x": -1.5, "door_y": 0.0, "width": 1.0})])
+    return Decision([SkillCall("navigate_to", {"x": 5.0, "y": 0.0, "tolerance": 0.3})])
+
+
+run(RuleController(waypoints), "waypoints10.mrec", heartbeat=10.0)
+run(RuleController(rule), "skill10.mrec", heartbeat=10.0)
+```
+
+```text
+waypoints10.mrec: 20/20 through (all by 26.0 s), 108 decisions, wakes by event {'NEIGHBORS': 21, 'SKILL_DONE': 38, 'HEARTBEAT': 49}
+skill10.mrec: 20/20 through (all by 29.0 s), 99 decisions, wakes by event {'NEIGHBORS': 21, 'SKILL_DONE': 19, 'HEARTBEAT': 59}
+```
+
+With a heartbeat of 10 s both get every robot through. The skill halves the wakes that come from finished skills (38 to 19), because one call now covers both legs.
+
+<figure>
+	<Clip name="tut-skill" alt="Waypoints and the pass_door skill side by side" width={832} height={458} autoplay />
+	<figcaption>Left: the two-waypoint controller of tutorial 3. Right: one `pass_door` call per robot. Both with a heartbeat of 10 s.</figcaption>
+</figure>
+
+Skills without Warp code are possible too. `skillkit.preset(name, base, values)` names a parameter set of an existing skill, and `skillkit.composite(name, steps)` chains skill calls, with conditions, repeats and loops. Models can write both while the world runs ([skill learning](../../concepts/skill-learning/)).
+
+Next: [collective transport, end to end](../transport/).

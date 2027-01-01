@@ -1,0 +1,141 @@
+---
+title: 3. Write a controller
+description: A rule controller, then the same policy behind a model controller. Robots are woken by events, decide from what they observe, and every decision is logged and drawn.
+---
+
+import Clip from '../../../../components/Clip.astro';
+
+In tutorials 1 and 2 every robot ran one skill for the whole run. A controller decides which skill a robot runs next, each time the robot is woken. With the narrow door of [tutorial 2](../watch/), 8 of 20 movers got stuck at the wall. A controller that first lines them up in front of the door gets all of them through.
+
+## The world and the policy
+
+```python
+import json
+import numpy as np
+from murmind import AgentSpec, Recorder, World, WorldConfig
+from murmind.agents import Decision, RuleController, SkillCall
+from murmind.cognition import Cognition, CognitionConfig
+from murmind.environment import Environment
+from murmind.records import DecisionLog
+from murmind.viz import Captions, render
+
+DOOR = 1.0
+
+
+def make_world():
+    walls = Environment(boxes=[[-2.0, -10.0, -1.0, -DOOR / 2], [-2.0, DOOR / 2, -1.0, 10.0]])
+    rng = np.random.default_rng(0)
+    pos = np.c_[rng.uniform(-9.5, -3.0, 60), rng.uniform(-9.0, 9.0, 60)]
+    kind = np.r_[np.zeros(40, int), np.ones(20, int)]
+    world = World(WorldConfig(half_size=10.0, seed=0, device="cpu"), AgentSpec(pos=pos, type_id=kind), walls)
+    world.set_skill(np.flatnonzero(kind == 0), "flock", {"speed": 0.5})
+    return world, np.flatnonzero(kind == 1)
+
+
+def waypoint(x, y):
+    """Left of the wall: line up in front of the door, then go through it; right of it: the goal."""
+    if x < -2.2:
+        return (-2.6, 0.0) if abs(y) > 0.3 else (0.0, 0.0)
+    return (5.0, 0.0)
+
+
+def arrived(x, y):
+    return (x - 5.0) ** 2 + y ** 2 < 1.0
+```
+
+## A rule controller
+
+A controller is a function of the robot, the event that woke it and its observation. It answers with a `Decision`: skill calls, messages to nearby robots and a memory update.
+
+```python
+def rule(agent, event, obs):
+    if arrived(*obs.position):
+        return Decision([SkillCall("stop")])
+    x, y = waypoint(*obs.position)
+    return Decision([SkillCall("navigate_to", {"x": x, "y": y, "tolerance": 0.3})])
+
+
+def run(ctrl, out, log=None, seconds=40.0, heartbeat=2.0):
+    world, movers = make_world()
+    cog = Cognition(world, [(movers, ctrl)], CognitionConfig(heartbeat=heartbeat), max_speed=0.6,
+                    skill_defaults={"navigate": {"speed": 0.6}}, log=log)
+    rec = Recorder(world, out, fps=10)
+    all_through = None
+    while world.time < seconds - 1e-9:
+        world.step(world.cfg.physics_hz)                  # 1 simulated second
+        through = (world.pos.numpy()[movers, 0] > -1).sum()
+        if through == len(movers) and all_through is None:
+            all_through = world.time
+    rec.close()
+    print(f"{out}: {through}/20 through (all by {all_through} s), {cog.stats['decisions']} decisions, "
+          f"wakes by event {cog.stats['by_event']}")
+    cog.close()
+
+
+run(RuleController(rule), "rule.mrec")
+```
+
+```text
+rule.mrec: 20/20 through (all by 25.0 s), 412 decisions, wakes by event {'NEIGHBORS': 20, 'HEARTBEAT': 378, 'SKILL_DONE': 14}
+```
+
+- `Cognition(world, [(ids, controller), ...])` puts groups of robots under controllers; the flockers here have none and keep their skill. It is an observer of the world: it wakes robots between physics steps and sets the skills they choose.
+- A robot is woken by events: its skill is done or failed, its neighbors changed, a message arrived, or a heartbeat (here every 2 s) passed with nothing else happening. `add_event_source` adds events of your own (tutorial 5).
+- `obs` holds only what the robot knows: its own position, heading, speed and skill, its neighbors by local handles, its inbox, its memory and its sensors.
+- Skills are called by the tool names models see, such as `navigate_to`. A call with a wrong name or an argument out of range is rejected, and the robot is woken again with the error in its observation.
+
+## The same policy behind a model controller
+
+A `ModelController` turns the observation into a prompt, sends it to a backend and parses the answer into a decision. The mock backend below answers with a Python function, with the timing of a served model, so the rest of the setup is exactly what a real model gets:
+
+```python
+from murmind.models import JsonFormatter, JsonParser, ModelController, make_backend
+
+
+def respond(prompt):
+    obs = json.loads(prompt)["observation"]
+    if arrived(*obs["self"]["position"]):
+        return json.dumps({"skill_calls": [{"skill": "stop"}]})
+    x, y = waypoint(*obs["self"]["position"])
+    return json.dumps({"skill_calls": [{"skill": "navigate_to", "args": {"x": x, "y": y, "tolerance": 0.3}}]})
+
+
+system = "You steer one robot through a door in a wall at x = -1.5 m to the goal at (5, 0). Call one skill."
+model = ModelController(make_backend("mock", respond=respond), JsonFormatter(system), parse=JsonParser())
+run(model, "model.mrec", log=DecisionLog("decisions.jsonl"))
+```
+
+```text
+model.mrec: 20/20 through (all by 27.0 s), 410 decisions, wakes by event {'NEIGHBORS': 20, 'HEARTBEAT': 377, 'SKILL_DONE': 16}
+```
+
+To put a foundation model in control, serve it and change only the backend:
+
+```bash
+murmind serve --model Qwen/Qwen3-8B --gpus 1 --urls-file urls.txt
+```
+
+```python
+backend = make_backend("openai", servers=open("urls.txt").read().strip().split(","), model="Qwen/Qwen3-8B")
+model = ModelController(backend, JsonFormatter(system), parse=JsonParser())
+```
+
+`JsonFormatter` writes the system text, the skills on offer with their parameters and the observation as JSON. A function `render(agent, event, obs) -> str` in its place writes the prompt your way. [Models](../../concepts/models/) covers prompts, backends, fast mode and latency.
+
+## See every decision
+
+`DecisionLog` writes one line per decision: the event, the prompt, the answer and the skill call. The `Captions` layer draws each robot's latest call next to it:
+
+```python
+render("model.mrec", "captions.mp4", color="type", trails=6, every=2, size=560,
+       extra=[Captions("decisions.jsonl", max_items=4)])
+```
+
+<figure>
+	<Clip name="tut-controller" alt="Robots line up in front of a narrow door, with their latest skill calls as captions" width={582} height={620} autoplay />
+	<figcaption>The movers (orange) line up at (-2.6, 0), pass the door one by one and drive on to the goal. A caption shows a robot's latest skill call for a few seconds.</figcaption>
+</figure>
+
+The same log drives the Rerun replay (`murmind viz replay model.mrec --captions decisions.jsonl`) and the [datasets](../../concepts/datasets/) for fine-tuning.
+
+Next: [write a skill](../skill/).
